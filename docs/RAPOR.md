@@ -1057,16 +1057,240 @@ ve mevcut uygulama kaynak koduna müdahale edilmemiştir.
 
 ---
 
+### TDD Uygulaması Sonrası Güncel Kod Kapsamı
+
+TDD uygulaması kapsamında geliştirilen hesap özeti özelliğinin hesaplama mantığı TransactionService sınıfına taşınmıştır. Yeni summarize() metodunun eklenmesi nedeniyle servis katmanındaki kod kapsamı yeniden ölçülmüştür.
+
+Kapsama raporu aşağıdaki komut ile oluşturulmuştur:
+
+`mvn clean test -DexcludedGroups=hata`
+
+Bu çalıştırmada 74 testin tamamı başarılı olmuştur.
+
+| Ölçüt | TDD Öncesi | TDD Sonrası |
+|---|---:|---:|
+| Toplam instruction sayısı | 622 | 674 |
+| Kapsanan instruction sayısı | 622 | 674 |
+| Instruction Coverage | %100 | %100 |
+| Toplam dal sayısı | 48 | 56 |
+| Kapsanan dal sayısı | 48 | 55 |
+| Kapsanmayan dal sayısı | 0 | 1 |
+| Branch Coverage | %100 | %98,21 |
+| Line Coverage | %100 | %100 |
+| Kapsanan satır sayısı | 121 | 134 |
+| Kapsanan metot sayısı | 26 | 27 |
+
+<p align="center">
+  <img src="img/TDD-Refactor-Service-Kapsama.png" width="800" alt="TDD sonrası servis katmanı kod kapsamı">
+</p>
+
+**Sınıf Bazında Güncel Kapsam Sonuçları**
+
+| Sınıf | Instruction Coverage | Branch Coverage | Line Coverage |
+|---|---:|---:|---:|
+| AccountService | %100 | %100 | %100 |
+| TransactionService | %100 | %87,50 | %100 |
+| Servis katmanı geneli | %100 | %98,21 | %100 |
+
+<p align="center">
+  <img src="img/TDD-Refactor-TransactionService-Kapsama.png" width="800" alt="TransactionService güncel kapsam sonuçları">
+</p>
+
+**Kapsanmayan Dalın Analizi**
+
+TransactionService.java dosyasındaki summarize() metodunun 57. satırında bulunan aşağıdaki koşulun false dalı kapsanmamıştır.
+
+`transaction.getStatus() == TransactionStatus.SUCCESS`
+
+| Metot | Dal / Koşul | Kapsandı mı? |
+|---|---|---|
+| summarize() | İşlem durumunun SUCCESS olması | Evet |
+| summarize() | İşlem durumunun SUCCESS olmaması | Hayır |
+
+Hesap özeti testlerinde summarize() metoduna SUCCESS dışında bir duruma sahip işlem kaydı aktarılmadığından ilgili koşulun false dalı çalıştırılmamıştır.
+
+<p align="center">
+  <img src="img/TDD-Refactor-Kapsanmayan-Dal.png" width="800" alt="Kapsanmayan koşul dalının kaynak kod üzerinde gösterimi">
+</p>
+
+**Değerlendirme**
+
+Yeni özelliğin eklenmesi sonucunda servis katmanındaki toplam dal sayısı 48'den 56'ya yükselmiştir. Bu dalların 55'i kapsanmış ve güncel dal kapsamı %98,21 olarak hesaplanmıştır.
+
+Ödev kapsamında belirlenen en az %80 dal kapsamı hedefi karşılanmıştır. Mevcut AccountService sınıfının %100 dal kapsamı korunmuştur.
+
+Güncel JaCoCo CSV raporu aşağıdaki konuma kaydedilmiştir:
+
+[JaCoCo CSV Kapsama Raporu](kapsama/jacoco.csv)
+
+---
+
 ---
 
 ## 4. TDD Uygulaması
-(Hangi özellik için, nasıl uygulandı)
 
-- **Özellik:**
-- **Kırmızı (Red):** Yazılan başarısız test ve hata çıktısı
-- **Yeşil (Green):** Testi geçiren en küçük kod değişikliği
-- **Yeniden düzenleme (Refactor):** Yapılan iyileştirme
-- **İlgili commit'ler:**
+Test Güdümlü Geliştirme (Test Driven Development - TDD) yaklaşımı kapsamında uygulamaya yeni bir hesap özeti özelliği eklenmiştir. Geliştirme işlemi Kırmızı (Red), Yeşil (Green) ve Yeniden Düzenleme (Refactor) aşamaları takip edilerek gerçekleştirilmiştir.
+
+Uygulamada mevcut olan kasıtlı hatalar düzeltilmemiş, kaynak kod değişiklikleri yalnızca yeni özelliğin geliştirilmesi kapsamında yapılmıştır.
+
+### 4.1 Geliştirilen Özellik
+
+**Özellik:** Hesap özeti API endpoint'i
+
+**HTTP metodu ve adresi:**
+
+`GET /api/accounts/{no}/summary`
+
+Bu özellik, ilgili hesabın işlem geçmişinden aşağıdaki bilgilerin elde edilmesini sağlamaktadır.
+
+| Alan | Açıklama |
+|---|---|
+| totalDeposited | Başarılı para yatırma işlemlerinin toplam tutarı |
+| totalWithdrawn | Başarılı para çekme işlemlerinin toplam tutarı |
+| transactionCount | Hesabın işlem geçmişindeki kayıt sayısı |
+
+Transfer işlemleri, para yatırma ve para çekme toplamlarına dahil edilmemiştir. Ancak ilgili hesabın işlem geçmişindeki kayıt sayısına dahil edilmiştir.
+
+### 4.2 Kırmızı (Red) Aşaması
+
+Yeni özellik uygulamaya eklenmeden önce AccountSummaryTddTest.java sınıfında iki test metodu oluşturulmuştur.
+
+| Test ID | Test Metodu | Beklenen Davranış |
+|---|---|---|
+| TDD-01 | `hesapOzeti_islemToplamlari_dogruOlmali` | Yatırılan toplam 750 TL, çekilen toplam 200 TL, işlem sayısı 4 |
+| TDD-02 | `hesapOzeti_islemYoksa_sifirOlmali` | Yatırılan toplam 0 TL, çekilen toplam 0 TL, işlem sayısı 0 |
+
+Testler aşağıdaki komutla çalıştırılmıştır:
+
+`mvn test -Dtest=AccountSummaryTddTest`
+
+Hesap özeti endpoint'i henüz geliştirilmediği için her iki testte de HTTP 200 yerine HTTP 404 yanıtı alınmıştır.
+
+**Hata çıktısı:**
+
+`Status expected:<200> but was:<404>`
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çalıştırılan test | 2 |
+| Başarılı test | 0 |
+| Failures | 2 |
+| Errors | 0 |
+| Skipped | 0 |
+| Toplam çalışma süresi | 28,811 saniye |
+| Maven sonucu | BUILD FAILURE |
+
+<p align="center">
+  <img src="img/TDD-Red-Test-Sonuclari.png" width="800" alt="TDD Red test sonuçları">
+</p>
+
+Her iki testin de yeni özelliğin eksikliği nedeniyle başarısız olması, Kırmızı aşamasının amacına uygun bir sonuçtur.
+
+**İlgili commit:** `9dc1a6d`
+
+### 4.3 Yeşil (Green) Aşaması
+
+Kırmızı aşamasında hazırlanan testleri başarılı hale getirmek amacıyla AccountSummaryController.java sınıfı oluşturulmuştur.
+
+Yeni endpoint içerisinde AccountService aracılığıyla ilgili hesabın işlem geçmişi alınmış ve başarılı para yatırma ve para çekme işlemlerinin toplamları hesaplanmıştır. İşlem geçmişindeki kayıt sayısı da JSON yanıtına eklenmiştir.
+
+Kırmızı aşamasında hazırlanan test metotlarında değişiklik yapılmamıştır.
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çalıştırılan TDD testi | 2 |
+| Başarılı test | 2 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Toplam çalışma süresi | 26,311 saniye |
+| Maven sonucu | BUILD SUCCESS |
+
+<p align="center">
+  <img src="img/TDD-Green-Test-Sonuclari.png" width="800" alt="TDD Green test sonuçları">
+</p>
+
+Yeni özelliğin mevcut başarılı testleri olumsuz etkilemediğini doğrulamak amacıyla regresyon testleri de çalıştırılmıştır.
+
+`mvn test -DexcludedGroups=hata`
+
+Genel test çalıştırmasında 74 testin tamamı başarılı olmuş ve Checkstyle kontrolünde herhangi bir kural ihlali tespit edilmemiştir.
+
+[Green aşaması genel regresyon test sonuçları](img/TDD-Green-Regresyon-Sonuclari.png)
+
+**İlgili commit:** `8496de2`
+
+### 4.4 Yeniden Düzenleme (Refactor) Aşaması
+
+Yeşil aşamasında hesap özeti hesaplama işlemleri controller katmanında gerçekleştirilmiştir. Controller ve servis katmanlarının sorumluluklarını birbirinden ayırmak amacıyla hesaplama mantığı TransactionService sınıfına taşınmıştır.
+
+TransactionService sınıfına `summarize()` metodu eklenmiş ve AccountSummaryController sınıfı bu metodu kullanacak şekilde yeniden düzenlenmiştir.
+
+| Özellik | Green Aşaması | Refactor Aşaması |
+|---|---|---|
+| Hesaplama mantığı | AccountSummaryController | TransactionService |
+| API adresi | Değişmedi | Değişmedi |
+| JSON yanıt alanları | Değişmedi | Değişmedi |
+| Test metotları | Değişmedi | Değişmedi |
+
+Yeniden düzenleme sonrasında aynı testler tekrar çalıştırılmıştır.
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çalıştırılan TDD testi | 2 |
+| Başarılı test | 2 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Toplam çalışma süresi | 28,493 saniye |
+| Maven sonucu | BUILD SUCCESS |
+
+<p align="center">
+  <img src="img/TDD-Refactor-Test-Sonuclari.png" width="800" alt="TDD Refactor test sonuçları">
+</p>
+
+Genel regresyon kontrolü aşağıdaki komutla gerçekleştirilmiştir:
+
+`mvn clean test -DexcludedGroups=hata`
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çalıştırılan test | 74 |
+| Başarılı test | 74 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Başarı oranı | %100 |
+| Toplam çalışma süresi | 33,916 saniye |
+| Maven sonucu | BUILD SUCCESS |
+
+<p align="center">
+  <img src="img/TDD-Refactor-Regresyon-Sonuclari.png" width="800" alt="Refactor genel regresyon sonuçları">
+</p>
+
+Checkstyle kontrolü sonucunda 0 kural ihlali tespit edilmiştir.
+
+[Refactor Checkstyle kontrol sonuçları](img/TDD-Refactor-Checkstyle-Sonuclari.png)
+
+**İlgili commit:** `a93d55d`
+
+### 4.5 TDD Commit Geçmişi
+
+| Aşama | Commit Hash | Açıklama |
+|---|---|---|
+| Red | `9dc1a6d` | Hesap özeti için başarısız testlerin eklenmesi |
+| Green | `8496de2` | Hesap özeti endpoint'inin geliştirilmesi |
+| Refactor | `a93d55d` | Özet hesaplamasının TransactionService sınıfına taşınması |
+
+### 4.6 Değerlendirme
+
+Hesap özeti özelliği Test Güdümlü Geliştirme yaklaşımına uygun olarak geliştirilmiştir. İlk aşamada başarısız testler hazırlanmış, ikinci aşamada bu testleri başarılı hale getirecek uygulama kodu yazılmış ve son aşamada uygulamanın dış davranışı korunarak kod yapısı iyileştirilmiştir.
+
+Üç aşama ayrı Git commit'leri ile kayıt altına alınmıştır.
+
+Yeniden düzenleme sonrasında hata etiketli testler hariç tutularak çalıştırılan 74 testin tamamı başarılı olmuş ve Checkstyle denetiminde herhangi bir ihlal tespit edilmemiştir.
+
+---
 
 ---
 
