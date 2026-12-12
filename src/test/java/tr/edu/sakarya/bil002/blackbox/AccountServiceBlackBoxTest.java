@@ -3,6 +3,7 @@ package tr.edu.sakarya.bil002.blackbox;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.Tag;
+import tr.edu.sakarya.bil002.exception.LimitExceededException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -588,23 +589,361 @@ class AccountServiceBlackBoxTest {
 
     // ===================== KARAR TABLOSU — Transfer kuralları =====================
 
+
+    // ==================================================
+    // KARAR TABLOSU TESTLERI - TRANSFER
+    // ==================================================
+
+    // DT-01 - R-4.3, R-4.5, R-4.6, G-5
+    // Iki farkli aktif hesap arasinda basarili transfer
     @Test
     void transfer_ikisiDeAktif_basarili() {
-        // TODO
+        var kaynak = accountService.createAccount(
+                "DT 01 Kaynak", "STANDARD", 1000.0);
+
+        var hedef = accountService.createAccount(
+                "DT 01 Hedef", "STANDARD", 500.0);
+
+        accountService.transfer(
+                kaynak.getAccountNumber(),
+                hedef.getAccountNumber(), 250.0);
+
+        hesapBilgileriniDogrula(
+                kaynak.getAccountNumber(), 750.0, "ACTIVE");
+
+        hesapBilgileriniDogrula(
+                hedef.getAccountNumber(), 750.0, "ACTIVE");
     }
 
+    // DT-02 - R-4.3, G-4, G-5
+    // Dondurulmus kaynak hesaptan transfer reddedilmelidir.
     @Test
     void transfer_kaynakDondurulmus_reddedilmeli() {
-        // TODO
+        var kaynak = accountService.createAccount(
+                "DT 02 Kaynak", "STANDARD", 1000.0);
+
+        var hedef = accountService.createAccount(
+                "DT 02 Hedef", "STANDARD", 500.0);
+
+        accountService.freezeAccount(
+                kaynak.getAccountNumber());
+
+        assertThrows(RuntimeException.class,
+                () -> accountService.transfer(
+                        kaynak.getAccountNumber(),
+                        hedef.getAccountNumber(), 250.0));
+
+        hesapBilgileriniDogrula(
+                kaynak.getAccountNumber(), 1000.0, "FROZEN");
+
+        hesapBilgileriniDogrula(
+                hedef.getAccountNumber(), 500.0, "ACTIVE");
     }
 
+    // DT-03 - R-4.3, G-4, G-5
+    // Dondurulmus hedef hesaba transfer reddedilmelidir.
+    @Tag("hata")
     @Test
     void transfer_hedefDondurulmus_reddedilmeli() {
-        // TODO
+        var kaynak = accountService.createAccount(
+                "DT 03 Kaynak", "STANDARD", 1000.0);
+
+        var hedef = accountService.createAccount(
+                "DT 03 Hedef", "STANDARD", 500.0);
+
+        accountService.freezeAccount(
+                hedef.getAccountNumber());
+
+        assertThrows(RuntimeException.class,
+                () -> accountService.transfer(
+                        kaynak.getAccountNumber(),
+                        hedef.getAccountNumber(), 250.0));
+
+        hesapBilgileriniDogrula(
+                kaynak.getAccountNumber(), 1000.0, "ACTIVE");
+
+        hesapBilgileriniDogrula(
+                hedef.getAccountNumber(), 500.0, "FROZEN");
     }
 
+    // DT-04 - R-4.4, G-4
+    // Ayni hesaba transfer reddedilmelidir.
+    @Tag("hata")
     @Test
     void transfer_ayniHesap_reddedilmeli() {
-        // TODO
+        var hesap = accountService.createAccount(
+                "DT 04 Hesap", "STANDARD", 1000.0);
+
+        assertThrows(RuntimeException.class,
+                () -> accountService.transfer(
+                        hesap.getAccountNumber(),
+                        hesap.getAccountNumber(), 250.0));
+
+        hesapBilgileriniDogrula(
+                hesap.getAccountNumber(), 1000.0, "ACTIVE");
     }
+
+    // DT-05 - R-4.3, R-4.5, G-4, G-5
+    // Kapali ve sifir bakiyeli kaynak hesaptan transfer
+    @Test
+    void transfer_dt05_kaynakKapali_reddedilmeli() {
+        var kaynak = accountService.createAccount(
+                "DT 05 Kaynak", "STANDARD", 0.0);
+
+        var hedef = accountService.createAccount(
+                "DT 05 Hedef", "STANDARD", 500.0);
+
+        accountService.closeAccount(
+                kaynak.getAccountNumber());
+
+        assertThrows(RuntimeException.class,
+                () -> accountService.transfer(
+                        kaynak.getAccountNumber(),
+                        hedef.getAccountNumber(), 250.0));
+
+        hesapBilgileriniDogrula(
+                kaynak.getAccountNumber(), 0.0, "CLOSED");
+
+        hesapBilgileriniDogrula(
+                hedef.getAccountNumber(), 500.0, "ACTIVE");
+    }
+
+    // DT-06 - R-4.3, G-4, G-5
+    // Kapali hedef hesaba transfer reddedilmelidir.
+    @Tag("hata")
+    @Test
+    void transfer_dt06_hedefKapali_reddedilmeli() {
+        var kaynak = accountService.createAccount(
+                "DT 06 Kaynak", "STANDARD", 1000.0);
+
+        var hedef = accountService.createAccount(
+                "DT 06 Hedef", "STANDARD", 0.0);
+
+        accountService.closeAccount(
+                hedef.getAccountNumber());
+
+        assertThrows(RuntimeException.class,
+                () -> accountService.transfer(
+                        kaynak.getAccountNumber(),
+                        hedef.getAccountNumber(), 250.0));
+
+        hesapBilgileriniDogrula(
+                kaynak.getAccountNumber(), 1000.0, "ACTIVE");
+
+        hesapBilgileriniDogrula(
+                hedef.getAccountNumber(), 0.0, "CLOSED");
+    }
+
+    // DT-07 - R-4.5, G-4, G-5
+    // Kaynak bakiye yetersizse transfer reddedilmelidir.
+    @Test
+    void transfer_dt07_yetersizBakiye_reddedilmeli() {
+        var kaynak = accountService.createAccount(
+                "DT 07 Kaynak", "STANDARD", 100.0);
+
+        var hedef = accountService.createAccount(
+                "DT 07 Hedef", "STANDARD", 500.0);
+
+        assertThrows(RuntimeException.class,
+                () -> accountService.transfer(
+                        kaynak.getAccountNumber(),
+                        hedef.getAccountNumber(), 250.0));
+
+        hesapBilgileriniDogrula(
+                kaynak.getAccountNumber(), 100.0, "ACTIVE");
+
+        hesapBilgileriniDogrula(
+                hedef.getAccountNumber(), 500.0, "ACTIVE");
+    }
+
+    // Hesap bakiyesini ve durumunu kontrol eden yardimci metot
+    private void hesapBilgileriniDogrula(
+            String hesapNumarasi,
+            double beklenenBakiye,
+            String beklenenDurum) {
+
+        var hesap = accountService.getAccount(hesapNumarasi);
+
+        assertEquals(beklenenBakiye, hesap.getBalance(), 0.001);
+        assertEquals(beklenenDurum, hesap.getStatus().toString());
+    }
+
+
+    // ==================================================
+    // KARAR TABLOSU TESTLERI - PARA YATIRMA LIMITLERI
+    // ==================================================
+
+    // DT-08 - STANDARD, 5000 TL
+    @Test
+    void deposit_dt08_standard5000_basarili() {
+        yatirmaLimitiniDogrula(
+                "DT 08", "STANDARD", 5000.0, true);
+    }
+
+    // DT-09 - STANDARD, 20000 TL
+    @Test
+    void deposit_dt09_standard20000_reddedilmeli() {
+        yatirmaLimitiniDogrula(
+                "DT 09", "STANDARD", 20000.0, false);
+    }
+
+    // DT-10 - STANDARD, 60000 TL
+    @Test
+    void deposit_dt10_standard60000_reddedilmeli() {
+        yatirmaLimitiniDogrula(
+                "DT 10", "STANDARD", 60000.0, false);
+    }
+
+    // DT-11 - PREMIUM, 5000 TL
+    @Test
+    void deposit_dt11_premium5000_basarili() {
+        yatirmaLimitiniDogrula(
+                "DT 11", "PREMIUM", 5000.0, true);
+    }
+
+    // DT-12 - PREMIUM, 20000 TL
+    @Test
+    void deposit_dt12_premium20000_basarili() {
+        yatirmaLimitiniDogrula(
+                "DT 12", "PREMIUM", 20000.0, true);
+    }
+
+    // DT-13 - PREMIUM, 60000 TL
+    @Test
+    void deposit_dt13_premium60000_reddedilmeli() {
+        yatirmaLimitiniDogrula(
+                "DT 13", "PREMIUM", 60000.0, false);
+    }
+
+    // R-2.4, R-2.5, G-4
+    // Para yatirma limitini kontrol eden yardimci metot
+    private void yatirmaLimitiniDogrula(
+            String hesapSahibi,
+            String hesapTuru,
+            double tutar,
+            boolean kabulBekleniyor) {
+
+        var hesap = accountService.createAccount(
+                hesapSahibi, hesapTuru, 1000.0);
+
+        String hesapNumarasi = hesap.getAccountNumber();
+
+        if (kabulBekleniyor) {
+            var sonuc = accountService.deposit(
+                    hesapNumarasi, tutar);
+
+            assertEquals(
+                    1000.0 + tutar,
+                    sonuc.getBalance(), 0.001);
+
+            hesapBilgileriniDogrula(
+                    hesapNumarasi,
+                    1000.0 + tutar, "ACTIVE");
+        } else {
+            assertThrows(LimitExceededException.class,
+                    () -> accountService.deposit(
+                            hesapNumarasi, tutar));
+
+            hesapBilgileriniDogrula(
+                    hesapNumarasi, 1000.0, "ACTIVE");
+        }
+    }
+
+    // ==================================================
+    // KARAR TABLOSU TESTLERI - GUNLUK CEKIM LIMITLERI
+    // ==================================================
+
+    // DT-14 - STANDARD, gunluk toplam 3000 TL
+    @Test
+    void withdraw_dt14_standard3000_basarili() {
+        cekimLimitiniDogrula(
+                "DT 14", "STANDARD", 3000.0, true);
+    }
+
+    // DT-15 - STANDARD, gunluk toplam 10000 TL
+    @Test
+    void withdraw_dt15_standard10000_reddedilmeli() {
+        cekimLimitiniDogrula(
+                "DT 15", "STANDARD", 10000.0, false);
+    }
+
+    // DT-16 - STANDARD, gunluk toplam 25000 TL
+    @Test
+    void withdraw_dt16_standard25000_reddedilmeli() {
+        cekimLimitiniDogrula(
+                "DT 16", "STANDARD", 25000.0, false);
+    }
+
+    // DT-17 - PREMIUM, gunluk toplam 3000 TL
+    @Test
+    void withdraw_dt17_premium3000_basarili() {
+        cekimLimitiniDogrula(
+                "DT 17", "PREMIUM", 3000.0, true);
+    }
+
+    // DT-18 - PREMIUM, gunluk toplam 10000 TL
+    @Test
+    void withdraw_dt18_premium10000_basarili() {
+        cekimLimitiniDogrula(
+                "DT 18", "PREMIUM", 10000.0, true);
+    }
+
+    // DT-19 - PREMIUM, gunluk toplam 25000 TL
+    @Test
+    void withdraw_dt19_premium25000_reddedilmeli() {
+        cekimLimitiniDogrula(
+                "DT 19", "PREMIUM", 25000.0, false);
+    }
+
+    // R-3.5, R-3.6, G-4
+    // Gunluk cekim limitini kontrol eden yardimci metot
+    private void cekimLimitiniDogrula(
+            String hesapSahibi,
+            String hesapTuru,
+            double gunlukToplam,
+            boolean kabulBekleniyor) {
+
+        var hesap = accountService.createAccount(
+                hesapSahibi, hesapTuru, 40000.0);
+
+        String hesapNumarasi = hesap.getAccountNumber();
+
+        // Ilk cekim her iki hesap turunde de gecerlidir.
+        var ilkSonuc = accountService.withdraw(
+                hesapNumarasi, 1000.0);
+
+        assertEquals(
+                39000.0, ilkSonuc.getBalance(), 0.001);
+
+        hesapBilgileriniDogrula(
+                hesapNumarasi, 39000.0, "ACTIVE");
+
+        double ikinciCekim = gunlukToplam - 1000.0;
+
+        if (kabulBekleniyor) {
+            var sonuc = accountService.withdraw(
+                    hesapNumarasi, ikinciCekim);
+
+            assertEquals(
+                    40000.0 - gunlukToplam,
+                    sonuc.getBalance(), 0.001);
+
+            hesapBilgileriniDogrula(
+                    hesapNumarasi,
+                    40000.0 - gunlukToplam, "ACTIVE");
+        } else {
+            assertThrows(LimitExceededException.class,
+                    () -> accountService.withdraw(
+                            hesapNumarasi, ikinciCekim));
+
+            hesapBilgileriniDogrula(
+                    hesapNumarasi, 39000.0, "ACTIVE");
+        }
+    }
+
+
+
+
+
+
 }

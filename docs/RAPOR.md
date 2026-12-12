@@ -321,12 +321,303 @@ değişiklik yapılmamıştır.
 
 ### 2.3 Karar Tablosu
 
-| Koşul / Eylem | K1 | K2 | K3 | K4 | ... |
-|---------------|----|----|----|----|-----|
-| **Koşul:** | | | | | |
-| **Eylem:** | | | | | |
-| Test ID | | | | | |
-| Sonuç | | | | | |
+Karar tablosu testi (Decision Table Testing - DT)
+tekniği kullanılarak birden fazla koşulun birlikte
+değerlendirildiği işlemler test edilmiştir.
+
+Transfer kuralları, hesap türüne bağlı para yatırma
+limitleri ve günlük para çekme limitleri için üç
+ayrı karar tablosu hazırlanmıştır.
+
+Test vakaları Gereksinimler belgesindeki iş kuralları
+esas alınarak tasarlanmıştır.
+
+#### 2.3.1 Transfer Karar Tablosu
+
+Transfer işlemleri R-4.3, R-4.4, R-4.5, R-4.6,
+G-4 ve G-5 gereksinimleri kapsamında incelenmiştir.
+
+Bütün testlerde transfer tutarı 250 TL olarak
+belirlenmiştir.
+
+Kısaltmalar:
+
+- A: ACTIVE
+- F: FROZEN
+- C: CLOSED
+- E: Evet
+- H: Hayır
+- ✔: Başarılı test
+- ✘: Başarısız test
+
+| Koşul / Eylem | K1 | K2 | K3 | K4 | K5 | K6 | K7 |
+|---|---|---|---|---|---|---|---|
+| Kaynak hesap durumu | A | F | A | A | C | A | A |
+| Hedef hesap durumu | A | A | F | A | A | C | A |
+| Aynı hesap mı? | H | H | H | E | H | H | H |
+| Kaynak bakiye yeterli mi? | E | E | E | E | H | E | H |
+| Transfer kabul edilmeli | X | - | - | - | - | - | - |
+| Transfer reddedilmeli | - | X | X | X | X | X | X |
+| Test ID | DT-01 | DT-02 | DT-03 | DT-04 | DT-05 | DT-06 | DT-07 |
+| Sonuç | ✔ | ✔ | ✘ | ✘ | ✔ | ✘ | ✔ |
+
+**Transfer testlerinin ayrıntılı sonuçları:**
+
+| Test ID | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|
+| DT-01 | Kaynak ve hedef bakiye 750 TL olmalı | Her iki bakiye 750 TL oldu | ✔ |
+| DT-02 | Dondurulmuş kaynak hesap nedeniyle ret | İşlem reddedildi, hesap bilgileri korundu | ✔ |
+| DT-03 | Dondurulmuş hedef hesap nedeniyle ret | İstisna fırlatılmadı (H-05) | ✘ |
+| DT-04 | Aynı hesaba transfer reddedilmeli | İstisna fırlatılmadı (H-06) | ✘ |
+| DT-05 | Kapalı kaynak hesaptan transfer reddedilmeli | İşlem reddedildi, hesap bilgileri korundu | ✔ |
+| DT-06 | Kapalı hedef hesaba transfer reddedilmeli | İstisna fırlatılmadı (H-05) | ✘ |
+| DT-07 | Yetersiz bakiye nedeniyle ret | İşlem reddedildi, hesap bilgileri korundu | ✔ |
+
+DT-05 senaryosunda kapalı kaynak hesabın bakiyesi
+sıfır olduğundan yetersiz bakiye koşulu da mevcuttur.
+Bu nedenle test, işlemin reddedildiğini doğrulamakta
+ancak reddin yalnızca hesap durumundan kaynaklandığını
+kanıtlamamaktadır.
+
+**Transfer test sonuçları:**
+
+- Toplam test: 7
+- Başarılı test: 4
+- Başarısız test: 3
+- Başarı oranı: %57,14
+- Bulgular: H-05 ve H-06
+
+<p align="center">
+  <img src="img/DT-Transfer-Test-Sonuclari.png" alt="Transfer karar tablosu test sonuçları" width="750">
+</p>
+
+Hata etiketli üç test hariç tutulduğunda kalan
+dört transfer testinin tamamı başarılı olmuştur.
+
+<p align="center">
+  <img src="img/DT-Transfer-Basarili-Test-Sonuclari.png" alt="Başarılı transfer testleri" width="750">
+</p>
+
+#### 2.3.2 Para Yatırma Limitleri Karar Tablosu
+
+R-2.4 gereksinimine göre STANDARD hesaplarda tek
+seferlik para yatırma limiti 10.000 TL, PREMIUM
+hesaplarda ise 50.000 TL'dir.
+
+Her testte başlangıç bakiyesi 1.000 TL olan
+yeni bir ACTIVE hesap oluşturulmuştur.
+
+STD: STANDARD, PRE: PREMIUM.
+
+| Koşul / Eylem | K1 | K2 | K3 | K4 | K5 | K6 |
+|---|---|---|---|---|---|---|
+| Hesap türü | STD | STD | STD | PRE | PRE | PRE |
+| Tutar (TL) | 5.000 | 20.000 | 60.000 | 5.000 | 20.000 | 60.000 |
+| İşlem kabul edilmeli | X | - | - | X | X | - |
+| İşlem reddedilmeli | - | X | X | - | - | X |
+| Test ID | DT-08 | DT-09 | DT-10 | DT-11 | DT-12 | DT-13 |
+| Sonuç | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+
+| Test ID | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|
+| DT-08 | Bakiye 6.000 TL | Bakiye 6.000 TL | ✔ |
+| DT-09 | Limit aşımı, bakiye 1.000 TL | Limit aşımı, bakiye 1.000 TL | ✔ |
+| DT-10 | Limit aşımı, bakiye 1.000 TL | Limit aşımı, bakiye 1.000 TL | ✔ |
+| DT-11 | Bakiye 6.000 TL | Bakiye 6.000 TL | ✔ |
+| DT-12 | Bakiye 21.000 TL | Bakiye 21.000 TL | ✔ |
+| DT-13 | Limit aşımı, bakiye 1.000 TL | Limit aşımı, bakiye 1.000 TL | ✔ |
+
+Reddedilen işlemlerde LimitExceededException
+istisnasının fırlatıldığı, bakiyenin ve hesap
+durumunun korunduğu doğrulanmıştır.
+
+DT-09 ve DT-12 testlerinde aynı tutarın farklı
+hesap türlerine uygulanmasıyla hesap türünün
+işlem sonucuna etkisi doğrulanmıştır.
+
+Altı para yatırma limit testinin tamamı başarılıdır.
+
+#### 2.3.3 Günlük Para Çekme Limitleri Karar Tablosu
+
+R-3.5 gereksinimine göre STANDARD hesaplarda günlük
+para çekme limiti 5.000 TL, PREMIUM hesaplarda
+20.000 TL'dir.
+
+Her testte başlangıç bakiyesi 40.000 TL olan yeni
+bir ACTIVE hesap oluşturulmuştur.
+
+İlk işlemde 1.000 TL çekilmiş, ikinci işlemde ise
+günlük toplamı hedeflenen değere ulaştıracak tutar
+kullanılmıştır.
+
+| Koşul / Eylem | K1 | K2 | K3 | K4 | K5 | K6 |
+|---|---|---|---|---|---|---|
+| Hesap türü | STD | STD | STD | PRE | PRE | PRE |
+| İlk çekim (TL) | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| İkinci çekim (TL) | 2.000 | 9.000 | 24.000 | 2.000 | 9.000 | 24.000 |
+| Hedeflenen günlük toplam (TL) | 3.000 | 10.000 | 25.000 | 3.000 | 10.000 | 25.000 |
+| İkinci işlem kabul edilmeli | X | - | - | X | X | - |
+| İkinci işlem reddedilmeli | - | X | X | - | - | X |
+| Test ID | DT-14 | DT-15 | DT-16 | DT-17 | DT-18 | DT-19 |
+| Sonuç | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+
+| Test ID | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|
+| DT-14 | Bakiye 37.000 TL | Bakiye 37.000 TL | ✔ |
+| DT-15 | Limit aşımı, bakiye 39.000 TL | Limit aşımı, bakiye 39.000 TL | ✔ |
+| DT-16 | Limit aşımı, bakiye 39.000 TL | Limit aşımı, bakiye 39.000 TL | ✔ |
+| DT-17 | Bakiye 37.000 TL | Bakiye 37.000 TL | ✔ |
+| DT-18 | Bakiye 30.000 TL | Bakiye 30.000 TL | ✔ |
+| DT-19 | Limit aşımı, bakiye 39.000 TL | Limit aşımı, bakiye 39.000 TL | ✔ |
+
+Reddedilen ikinci çekim işlemlerinde
+LimitExceededException istisnasının fırlatıldığı,
+bakiyenin 39.000 TL ve hesap durumunun ACTIVE
+olarak korunduğu doğrulanmıştır.
+
+Altı günlük çekim limit testinin tamamı başarılıdır.
+
+**Para yatırma ve günlük çekim limit testlerinin
+ortak çalışma sonuçları:**
+
+- Toplam test: 12
+- Başarılı test: 12
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Başarı oranı: %100
+- Toplam çalışma süresi: 27,142 saniye
+- Maven sonucu: BUILD SUCCESS
+
+<p align="center">
+  <img src="img/DT-Limit-Test-Sonuclari.png" alt="Limit karar tablosu test sonuçları" width="750">
+</p>
+
+#### 2.3.4 Test ID ve Test Metodu Eşleştirmesi
+
+Bütün karar tablosu testleri
+AccountServiceBlackBoxTest.java sınıfında
+gerçekleştirilmiştir.
+
+| Test ID | Test Metodu | Gereksinim |
+|---|---|---|
+| DT-01 | `transfer_ikisiDeAktif_basarili` | R-4.3, R-4.5, R-4.6 |
+| DT-02 | `transfer_kaynakDondurulmus_reddedilmeli` | R-4.3, G-4 |
+| DT-03 | `transfer_hedefDondurulmus_reddedilmeli` | R-4.3, G-4 |
+| DT-04 | `transfer_ayniHesap_reddedilmeli` | R-4.4, G-4 |
+| DT-05 | `transfer_dt05_kaynakKapali_reddedilmeli` | R-4.3, R-4.5, G-4 |
+| DT-06 | `transfer_dt06_hedefKapali_reddedilmeli` | R-4.3, G-4 |
+| DT-07 | `transfer_dt07_yetersizBakiye_reddedilmeli` | R-4.5, G-4 |
+| DT-08 | `deposit_dt08_standard5000_basarili` | R-2.4, R-2.5 |
+| DT-09 | `deposit_dt09_standard20000_reddedilmeli` | R-2.4, G-4 |
+| DT-10 | `deposit_dt10_standard60000_reddedilmeli` | R-2.4, G-4 |
+| DT-11 | `deposit_dt11_premium5000_basarili` | R-2.4, R-2.5 |
+| DT-12 | `deposit_dt12_premium20000_basarili` | R-2.4, R-2.5 |
+| DT-13 | `deposit_dt13_premium60000_reddedilmeli` | R-2.4, G-4 |
+| DT-14 | `withdraw_dt14_standard3000_basarili` | R-3.5, R-3.6 |
+| DT-15 | `withdraw_dt15_standard10000_reddedilmeli` | R-3.5, G-4 |
+| DT-16 | `withdraw_dt16_standard25000_reddedilmeli` | R-3.5, G-4 |
+| DT-17 | `withdraw_dt17_premium3000_basarili` | R-3.5, R-3.6 |
+| DT-18 | `withdraw_dt18_premium10000_basarili` | R-3.5, R-3.6 |
+| DT-19 | `withdraw_dt19_premium25000_reddedilmeli` | R-3.5, G-4 |
+
+Test kodlarında tekrarları azaltmak amacıyla
+aşağıdaki yardımcı metotlar kullanılmıştır:
+
+- `hesapBilgileriniDogrula()`
+- `yatirmaLimitiniDogrula()`
+- `cekimLimitiniDogrula()`
+
+Bu metotlar bağımsız test vakası olarak
+sayılmamıştır.
+
+#### 2.3.5 Genel Karar Tablosu Test Sonuçları
+
+| Test grubu | Toplam | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| Transfer | 7 | 4 | 3 |
+| Para yatırma limitleri | 6 | 6 | 0 |
+| Günlük çekim limitleri | 6 | 6 | 0 |
+| Toplam | 19 | 16 | 3 |
+
+| Ölçüt | Sonuç |
+|---|---|
+| Test tarihi | 12.12.2026 |
+| Toplam test | 19 |
+| Başarılı test | 16 |
+| Failures | 3 |
+| Errors | 0 |
+| Skipped | 0 |
+| Başarı oranı | %84,21 |
+| Toplam çalışma süresi | 32,718 saniye |
+| Maven sonucu | BUILD FAILURE |
+
+<p align="center">
+  <img src="img/DT-Genel-Test-Sonuclari.png" alt="Genel karar tablosu test sonuçları" width="750">
+</p>
+
+#### 2.3.6 Hata Etiketli Testler Hariç Test Sonuçları
+
+Gereksinim ihlallerini tespit eden DT-03, DT-04
+ve DT-06 testleri `@Tag("hata")` ile
+işaretlenmiştir.
+
+Bu üç test `excludedGroups=hata` parametresiyle
+hariç tutularak diğer karar tablosu testleri
+yeniden çalıştırılmıştır.
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çalıştırılan test | 16 |
+| Başarılı test | 16 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Başarı oranı | %100 |
+| Toplam çalışma süresi | 25,473 saniye |
+| Maven sonucu | BUILD SUCCESS |
+
+<p align="center">
+  <img src="img/DT-Basarili-Test-Sonuclari.png" alt="Hata etiketleri hariç karar tablosu sonuçları" width="750">
+</p>
+
+#### 2.3.7 Değerlendirme
+
+Karar tablosu tekniğiyle birden fazla iş kuralının
+birlikte değerlendirilmesi gereken senaryolar
+incelenmiştir.
+
+Transfer testlerinde aktif olmayan hedef hesabın
+reddedilmemesi ve aynı hesaba transferin
+reddedilmemesi olmak üzere iki hata kaydı
+oluşturulmuştur.
+
+H-05 numaralı hata hem FROZEN hem CLOSED hedef
+hesap senaryolarında gözlemlenmiştir.
+
+Para yatırma ve günlük çekim limitlerine ilişkin
+seçilen 12 karar tablosu senaryosunda yeni bir
+gereksinim ihlali tespit edilmemiştir.
+
+BVA kapsamında daha önce tespit edilen PREMIUM
+günlük limit sınırı hatası (H-04) geçerliliğini
+korumaktadır.
+
+Başarılı ve reddedilen transferlerin bakiye ve
+durum üzerindeki etkileri test edilmiştir.
+Ancak başarısız olan üç testte beklenen istisna
+fırlatılmadığından sonraki bakiye ve durum
+kontrolleri çalışmamıştır.
+
+Bu senaryolardaki olası bakiye değişiklikleri,
+işlem geçmişi ve kesin hata türleri ek testlerde
+incelenecektir.
+
+Uygulamanın mevcut kaynak kodunda herhangi bir
+değişiklik yapılmamıştır.
+
+
+
 
 ### 2.4 Durum Geçiş Tablosu
 
@@ -471,12 +762,16 @@ güncellenecektir.
 
 ## 9. Bulunan Hatalar
 
+
 | Hata No | Açıklama | Hangi Teknikle Bulundu | Etki Seviyesi |
 |---|---|---|---|
 | H-01 | Sıfır TL para yatırma işleminin reddedilmemesi | EP, BVA | Orta |
 | H-02 | Negatif başlangıç bakiyesiyle hesap açma işleminin reddedilmemesi | EP | Yüksek |
 | H-03 | Bakiyenin tamamının çekilememesi | BVA | Orta |
 | H-04 | PREMIUM günlük çekim limitinin tam sınırında işlemin reddedilmesi | BVA | Orta |
+| H-05 | Aktif olmayan hedef hesaba transferin reddedilmemesi | Karar tablosu | Yüksek |
+| H-06 | Aynı hesaba transferin reddedilmemesi | Karar tablosu | Yüksek |
+
 
 ### 9.1 H-01 — Sıfır Tutar Kontrolü Hatası
 
@@ -653,6 +948,116 @@ Orta seviyede değerlendirilmiştir.
 [Para çekme BVA test sonuçları — BVA-17](img/BVA-Para-Cekme-Sonuclari.png)
 
 ---
+
+
+### 9.5 H-05 — Aktif Olmayan Hedef Hesaba Transfer Hatası
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-05 |
+| Açıklama | Hedef hesap FROZEN veya CLOSED durumunda olmasına rağmen transfer işlemi beklenen şekilde reddedilmemektedir. |
+| İhlal edilen gereksinim | R-4.3 |
+| Test ID | DT-03, DT-06 |
+| Yakalayan test | `AccountServiceBlackBoxTest.transfer_hedefDondurulmus_reddedilmeli` |
+| Yakalayan ek test | `AccountServiceBlackBoxTest.transfer_dt06_hedefKapali_reddedilmeli` |
+| Hangi teknikle bulundu | Karar tablosu (DT) |
+| Etki seviyesi | Yüksek |
+| Hata etiketi | `@Tag("hata")` |
+| Beklenen davranış | Aktif olmayan hedef hesaba transfer reddedilmeli, hesapların bakiyesi ve durumu korunmalıdır. |
+| Gerçekleşen davranış | Her iki senaryoda da beklenen istisna fırlatılmamıştır. |
+| Test sonucu | Başarısız (FAILURE) |
+
+**Yeniden üretme adımları — DT-03:**
+
+1. Başlangıç bakiyesi 1.000 TL olan STANDARD kaynak hesap oluşturulur.
+2. Başlangıç bakiyesi 500 TL olan STANDARD hedef hesap oluşturulur.
+3. Hedef hesap dondurularak FROZEN durumuna getirilir.
+4. Kaynak hesaptan hedef hesaba 250 TL transfer yapılmak istenir.
+5. Beklenen istisnanın fırlatılmadığı gözlemlenir.
+
+**Yeniden üretme adımları — DT-06:**
+
+1. Başlangıç bakiyesi 1.000 TL olan STANDARD kaynak hesap oluşturulur.
+2. Başlangıç bakiyesi 0 TL olan STANDARD hedef hesap oluşturulur.
+3. Hedef hesap kapatılarak CLOSED durumuna getirilir.
+4. Kaynak hesaptan kapalı hedef hesaba 250 TL transfer yapılmak istenir.
+5. Beklenen istisnanın fırlatılmadığı gözlemlenir.
+
+**Alınan hata mesajı:**
+
+`Expected java.lang.RuntimeException to be thrown, but nothing was thrown.`
+
+**Etki değerlendirmesi:**
+
+R-4.3 gereksinimine göre transfer işleminde hem
+kaynak hem hedef hesabın ACTIVE durumda olması
+zorunludur.
+
+Aktif olmayan hedef hesapların reddedilmemesi,
+yasaklı işlemin engellenmesine ilişkin iş
+kuralının ihlal edilmesidir. Bu nedenle hata
+Yüksek seviyede değerlendirilmiştir.
+
+İki senaryo aynı gereksinimi ihlal ettiğinden
+tek hata kaydı altında gruplandırılmıştır.
+Ortak kök neden henüz doğrulanmamıştır.
+
+Beklenen istisnanın fırlatılmaması nedeniyle
+testlerdeki sonraki bakiye kontrolleri
+çalışmamıştır. Bu aşamada yanlış bakiye
+oluştuğuna ilişkin kesin bir sonuç
+çıkarılmamıştır.
+
+**Hata kanıtı:**
+
+[Transfer karar tablosu test sonuçları — DT-03 ve DT-06](img/DT-Transfer-Test-Sonuclari.png)
+
+### 9.6 H-06 — Aynı Hesaba Transfer Hatası
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-06 |
+| Açıklama | Bir hesaptan aynı hesaba transfer işlemi beklenen şekilde reddedilmemektedir. |
+| İhlal edilen gereksinim | R-4.4 |
+| Test ID | DT-04 |
+| Yakalayan test | `AccountServiceBlackBoxTest.transfer_ayniHesap_reddedilmeli` |
+| Hangi teknikle bulundu | Karar tablosu (DT) |
+| Etki seviyesi | Yüksek |
+| Hata etiketi | `@Tag("hata")` |
+| Beklenen davranış | Transfer reddedilmeli ve hesap bakiyesi 1.000 TL olarak korunmalıdır. |
+| Gerçekleşen davranış | Beklenen istisna fırlatılmamıştır. |
+| Test sonucu | Başarısız (FAILURE) |
+
+**Yeniden üretme adımları:**
+
+1. Başlangıç bakiyesi 1.000 TL olan STANDARD hesap oluşturulur.
+2. Hesap ACTIVE durumda bırakılır.
+3. Transfer işleminde kaynak ve hedef hesap numarası olarak aynı hesap numarası kullanılır.
+4. 250 TL transfer yapılmak istenir.
+5. Beklenen istisnanın fırlatılmadığı gözlemlenir.
+
+**Alınan hata mesajı:**
+
+`Expected java.lang.RuntimeException to be thrown, but nothing was thrown.`
+
+**Etki değerlendirmesi:**
+
+R-4.4 gereksinimine göre bir hesaptan aynı hesaba
+transfer yapılması yasaktır.
+
+Uygulamanın bu işlemi beklenen şekilde
+reddetmemesi iş kuralı ihlali olduğundan
+hata Yüksek seviyede değerlendirilmiştir.
+
+Beklenen istisna fırlatılmadığı için sonraki
+bakiye kontrolü çalışmamıştır. İşlem sonucunda
+yanlış bakiye veya para kaybı oluşup oluşmadığı
+henüz doğrulanmamıştır.
+
+**Hata kanıtı:**
+
+[Transfer karar tablosu test sonuçları — DT-04](img/DT-Transfer-Test-Sonuclari.png)
+
 
 
 
