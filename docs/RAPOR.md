@@ -825,14 +825,237 @@ incelemiştir.
 ---
 
 ## 3. Beyaz Kutu Test Sonuçları
-(JaCoCo ekran görüntüsü ve açıklama)
 
-- Branch Coverage: %
-- Statement Coverage: %
+### 3.1 Test Yöntemi ve Kapsamı
 
-| Metot | Dal (koşul) | Test Metodu | Kapsandı mı? |
-|-------|-------------|-------------|--------------|
-| | | | |
+Beyaz kutu testleri kapsamında AccountService ve TransactionService
+sınıflarının kaynak kodları incelenmiştir. Koşul ifadeleri, karar dalları,
+yardımcı metotlar ve işlem kayıt mekanizmaları değerlendirilmiştir.
+
+Testler AccountServiceWhiteBoxTest.java sınıfında JUnit 5 ve Spring Boot
+kullanılarak gerçekleştirilmiştir.
+
+Önce mevcut testlerin oluşturduğu başlangıç kapsamı ölçülmüş, ardından
+kapsanmayan dallar belirlenerek yeni testler hazırlanmıştır.
+
+### 3.2 Başlangıç Kod Kapsamı
+
+| Ölçüt | Kapsanan | Toplam | Kapsam Oranı |
+|---|---:|---:|---:|
+| Instruction Coverage | 540 | 622 | %86,82 |
+| Branch Coverage | 41 | 48 | %85,42 |
+| Line Coverage | 108 | 121 | %89,26 |
+
+Başlangıç ölçümünde service paketinde toplam 7 dalın ve 13 satırın
+kapsanmadığı belirlenmiştir.
+
+<p align="center">
+  <img src="img/WB-Baslangic-Service-Kapsama.png" alt="Başlangıç service kapsamı" width="750">
+</p>
+
+<p align="center">
+  <img src="img/WB-Baslangic-AccountService-Kapsama.png" alt="Başlangıç AccountService kapsamı" width="750">
+</p>
+
+| Metot | Başlangıç Dal Kapsamı | Eksik Dal |
+|---|---:|---:|
+| calculateInterest | %0 | 2 |
+| withdraw | %50 | 2 |
+| transfer | %66 | 2 |
+| deposit | %75 | 1 |
+| Toplam | - | 7 |
+
+### 3.3 Beyaz Kutu Test Vakaları
+
+| Test ID | Test Metodu | Test Edilen Koşul | Sonuç |
+|---|---|---|---|
+| WB-01 | calculateInterest_standartHesap_dogruFaiz | STANDARD faiz hesabı | ✗ H-09 |
+| WB-02 | calculateInterest_premiumHesap_dogruFaiz | PREMIUM faiz hesabı | ✗ H-09 |
+| WB-03 | withdraw_gunlukLimitKontrol_standart | STANDARD günlük limit | ✓ |
+| WB-04 | withdraw_gunlukLimitKontrol_premium | PREMIUM günlük limit | ✓ |
+| WB-05 | deposit_nullTutar_reddedilmeli | Null yatırma tutarı | ✓ |
+| WB-06 | withdraw_nullTutar_reddedilmeli | Null çekim tutarı | ✓ |
+| WB-07 | withdraw_gecersizTutar_reddedilmeli | Sıfır ve negatif çekim | ✓ |
+| WB-08 | transfer_nullTutar_reddedilmeli | Null transfer tutarı | ✓ |
+| WB-09 | transfer_gecersizTutar_reddedilmeli | Sıfır ve negatif transfer | ✓ |
+| WB-10 | withdraw_oncekiGunLimitDisindaOlmali | Önceki günün çekim kaydı | ✗ H-10 |
+| WB-11 | withdraw_dondurulmusHesap_reddedilmeli | FROZEN hesaptan çekim | ✗ H-11 |
+| WB-12 | withdraw_kapaliHesap_reddedilmeli | CLOSED hesaptan çekim | ✗ H-11 |
+| WB-13 | findAccount_mevcutVeOlmayanHesap | Hesap arama | ✓ |
+| WB-14 | getAllAccounts_olusturulanHesaplarListelenmeli | Hesap listeleme | ✓ |
+| WB-15 | getAccount_mevcutOlmayanHesap_reddedilmeli | Hesap bulunamadı istisnası | ✓ |
+| WB-16 | deposit_basarisizIslemKaydi_olusturulmali | FAILED yatırma kaydı | ✗ H-12 |
+| WB-17 | withdraw_basarisizIslemKaydi_olusturulmali | FAILED çekim kaydı | ✗ H-12 |
+| WB-18 | calculateInterest_standardTamSayi_basarili | STANDARD tam sayı faiz | ✓ |
+| WB-19 | calculateInterest_premiumTamSayi_basarili | PREMIUM tam sayı faiz | ✓ |
+| WB-20 | calculateInterest_aktifOlmayanHesaplar_reddedilmeli | Faiz için hesap durumu | ✓ |
+| WB-21 | withdraw_transferVeFailedKayitlar_limitDisindaOlmali | Günlük limit kayıt filtreleme | ✓ |
+
+### 3.4 Metot ve Dal Kapsama Eşleştirmesi
+
+Aşağıdaki tabloda mevcut kaynak kodundaki koşullar ile bu koşulları
+çalıştıran kara kutu ve beyaz kutu testleri eşleştirilmiştir.
+Kara kutu testlerinin metot adları Bölüm 2'deki ilgili tablolarda
+bulunmaktadır.
+
+| Metot | Dal (koşul) | Test Metodu / Test ID | Kapsandı mı? |
+|---|---|---|---|
+| createAccount | Hesap sahibi null, boş veya geçerli | EP-06, EP-11, EP-12, EP-13 | ✓ |
+| createAccount | Hesap türü geçerli veya geçersiz | EP-06 – EP-10 | ✓ |
+| createAccount | Başlangıç bakiyesi null veya dolu | EP-06, EP-15 | ✓ |
+| deposit | Tutar null, negatif veya geçerli | WB-05, BVA-02, BVA-03 | ✓ |
+| withdraw | Tutar null, sıfır, negatif veya geçerli | WB-03, WB-06, WB-07 | ✓ |
+| transfer | Tutar null, sıfır, negatif veya geçerli | WB-08, WB-09, DT-01 | ✓ |
+| transfer | Kaynak bakiye yeterli veya yetersiz | Bölüm 2.3 transfer testleri | ✓ |
+| calculateInterest | STANDARD veya PREMIUM | WB-18, WB-19 | ✓ |
+| requireActive | ACTIVE veya aktif olmayan hesap | EP-01, EP-04, EP-05, WB-20 | ✓ |
+| validateTransferParties | Kaynak ACTIVE veya aktif değil | DT-01, DT-02 | ✓ |
+| ensureSufficientBalance | Çekim tutarı bakiyeden küçük veya büyük/eşit | BVA-10, BVA-12 | ✓ |
+| checkDepositLimit | STANDARD/PREMIUM limit seçimi ve limit kontrolü | BVA-04 – BVA-09 | ✓ |
+| checkDailyWithdrawalLimit | Hesap türü ve günlük limit kontrolü | WB-03, WB-04 | ✓ |
+| freezeAccount | CLOSED veya diğer durumlar | Bölüm 2.4 durum geçiş testleri | ✓ |
+| unfreezeAccount | FROZEN veya diğer durumlar | Bölüm 2.4 durum geçiş testleri | ✓ |
+| closeAccount | CLOSED veya diğer durumlar | Bölüm 2.4 durum geçiş testleri | ✓ |
+| findAccount | Mevcut ve mevcut olmayan hesap | WB-13 | ✓ |
+| getAllAccounts | Hesapların listelenmesi | WB-14 | ✓ |
+| getAccount | Hesabın bulunması veya istisna oluşması | WB-13 – WB-15 ve diğer servis testleri | ✓ |
+| getTransactionHistory | İşlem geçmişi sorgulama | WB-15, WB-18, WB-19 | ✓ |
+| TransactionService.record | İşlem kaydının oluşturulması | WB-18, WB-19, DT-01 | ✓ |
+| TransactionService.getHistory | İşlem geçmişinin alınması | WB-18, WB-19 | ✓ |
+| TransactionService.getDailyWithdrawalTotal | Başarılı çekimlerin filtrelenmesi | WB-03, WB-04, WB-21 | ✓ |
+
+TransactionService sınıfında doğrudan karar dalı bulunmadığından
+JaCoCo tarafından Branch Coverage değeri n/a olarak gösterilmiştir.
+Sınıfın komut ve satır kapsamı %100'dür.
+
+### 3.5 Test Çalıştırma Sonuçları
+
+| Çalıştırma | Test | Başarılı | Failures | Errors |
+|---|---:|---:|---:|---:|
+| İlk beyaz kutu çalıştırması | 9 | 7 | 2 | 0 |
+| İlk hata etiketliler hariç | 7 | 7 | 0 | 0 |
+| Genişletilmiş test çalıştırması | 19 | 14 | 5 | 0 |
+| Nihai beyaz kutu çalıştırması (hata etiketliler hariç) | 14 | 14 | 0 | 0 |
+
+Toplam 21 beyaz kutu test vakası hazırlanmıştır. Bunlardan 14'ü
+başarılı olmuş, 7'si gereksinim ihlallerini ortaya çıkarmıştır.
+
+Başarısız olan 7 test dört farklı hata bulgusu altında
+değerlendirilmiştir.
+
+- Toplam test senaryosu: 21
+- Başarılı test: 14
+- Başarısız test: 7
+- Genel başarı oranı: %66,67
+- Hata etiketliler hariç başarı oranı: %100
+- Yeni hata bulguları: H-09, H-10, H-11, H-12
+
+#### İlk Beyaz Kutu Test Sonuçları
+
+<p align="center">
+  <img src="img/WB-Ilk-Test-Sonuclari.png" alt="İlk beyaz kutu test sonuçları" width="750">
+</p>
+
+#### İlk Başarılı Test Çalıştırması
+
+<p align="center">
+  <img src="img/WB-Ilk-Basarili-Test-Sonuclari.png" alt="İlk başarılı beyaz kutu testleri" width="750">
+</p>
+
+#### Genişletilmiş Beyaz Kutu Test Sonuçları
+
+<p align="center">
+  <img src="img/WB-Ikinci-Test-Sonuclari.png" alt="Genişletilmiş beyaz kutu test sonuçları" width="750">
+</p>
+
+### 3.6 Nihai Kod Kapsamı
+
+Nihai kapsam ölçümünde önceki JaCoCo verileri temizlenmiş ve hata
+etiketli testler hariç tutularak aşağıdaki komut çalıştırılmıştır.
+
+`mvn clean test -DexcludedGroups=hata`
+
+Genel Maven çalıştırmasında toplam 72 test çalıştırılmış ve
+BUILD SUCCESS sonucu alınmıştır.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Çalıştırılan test | 72 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Toplam çalışma süresi | 54,304 saniye |
+| Maven sonucu | BUILD SUCCESS |
+
+<p align="center">
+  <img src="img/WB-Nihai-Maven-Test-Sonuclari.png" alt="Nihai Maven test sonuçları" width="750">
+</p>
+
+#### Service Paketi Kapsam Sonuçları
+
+| Ölçüt | Başlangıç | Nihai |
+|---|---:|---:|
+| Instruction Coverage | %86,82 | %100 |
+| Branch Coverage | %85,42 | %100 |
+| Line Coverage | %89,26 | %100 |
+| Kapsanan dal | 41/48 | 48/48 |
+| Kapsanmayan dal | 7 | 0 |
+| Kapsanan satır | 108/121 | 121/121 |
+| Kapsanmayan satır | 13 | 0 |
+| Kapsanan komut | 540/622 | 622/622 |
+
+Statement Coverage için JaCoCo'nun Line Coverage ölçütü
+yaklaşık gösterge olarak kullanılmıştır: %100.
+
+| Sınıf | Instruction Coverage | Branch Coverage | Line Coverage |
+|---|---:|---:|---:|
+| AccountService | %100 | %100 | %100 |
+| TransactionService | %100 | n/a | %100 |
+| Service paketi | %100 | %100 | %100 |
+
+<p align="center">
+  <img src="img/WB-Nihai-Service-Kapsama.png" alt="Nihai service paketi kapsamı" width="750">
+</p>
+
+#### AccountService Metot Kapsamı
+
+AccountService sınıfındaki 556 komutun, 48 dalın, 107 satırın
+ve 21 metodun tamamı kapsanmıştır.
+
+<p align="center">
+  <img src="img/WB-Nihai-AccountService-Kapsama.png" alt="Nihai AccountService metot kapsamı" width="750">
+</p>
+
+### 3.7 JaCoCo Kapsama Dosyası
+
+JaCoCo tarafından oluşturulan CSV raporu, ödev gereksinimine
+uygun olarak docs/kapsama klasörüne kopyalanmıştır.
+
+[JaCoCo CSV Kapsama Raporu](kapsama/jacoco.csv)
+
+### 3.8 Genel Değerlendirme
+
+Beyaz kutu testleri sonucunda servis katmanında başlangıçta
+kapsanmayan 7 dalın tamamı kapsanmıştır. Ödevde belirtilen
+minimum %80 dal kapsamı hedefi aşılmış ve %100 dal kapsamına
+ulaşılmıştır.
+
+Servis katmanında kapsanmayan dal veya satır kalmamıştır.
+
+Ancak %100 kod kapsamı, uygulamanın bütün gereksinimleri doğru
+gerçekleştirdiği veya bütün olası yürütme yollarının test edildiği
+anlamına gelmemektedir. Kaynak kodunda bulunmayan kontroller de
+gereksinim tabanlı testler ile araştırılmıştır.
+
+Faiz hesaplama hassasiyeti, günlük limitin tarih kontrolü,
+aktif olmayan hesaplardan para çekilmesi ve başarısız işlem
+kayıtlarının oluşturulmaması ile ilgili dört yeni hata
+tespit edilmiştir.
+
+Hataları ortaya çıkaran testler @Tag("hata") ile etiketlenmiş
+ve mevcut uygulama kaynak koduna müdahale edilmemiştir.
+
+---
 
 ---
 
@@ -970,6 +1193,10 @@ güncellenecektir.
 | H-06 | Aynı hesaba transferin reddedilmemesi | Karar tablosu | Yüksek |
 | H-07 | Sıfır olmayan bakiyeyle hesap kapatılabilmesi | Durum geçişi | Yüksek |
 | H-08 | Dondurulmuş hesabın yeniden dondurulmasının reddedilmemesi | Durum geçişi | Yüksek |
+| H-09 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Yüksek |
+| H-10 | Önceki günlerin çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Orta |
+| H-11 | Aktif olmayan hesaplardan para çekilebilmesi | Beyaz Kutu | Yüksek |
+| H-12 | Başarısız para yatırma ve çekme kayıtlarının oluşturulmaması | Beyaz Kutu | Yüksek |
 
 
 ### 9.1 H-01 — Sıfır Tutar Kontrolü Hatası
@@ -1389,7 +1616,184 @@ müdahale edilmemiştir.
 [Durum geçiş testi sonuçları — ST-05](img/ST-Genel-Test-Sonuclari.png)
 
 
+### 9.9 H-09 — Faiz Hesaplamasında Hassasiyet Kaybı
 
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-09 |
+| İhlal edilen gereksinim | R-8.3, R-8.4, R-8.5 |
+| Test ID | WB-01, WB-02 |
+| Test tekniği | Beyaz kutu |
+| Etki seviyesi | Yüksek |
+| Yakalayan test | `calculateInterest_standartHesap_dogruFaiz` |
+| Yakalayan test | `calculateInterest_premiumHesap_dogruFaiz` |
+| Beklenen davranış | Aylık faizin kuruşa yuvarlanarak bakiyeye eklenmesi |
+| Gerçekleşen davranış | Faizin ondalık kısmının kaybolması |
+| Test sonucu | Başarısız (FAILURE) |
+
+#### Yeniden Üretme Adımları
+
+1. 1000 TL bakiyeli STANDARD hesap oluşturulur.
+2. calculateInterest metodu çağrılır.
+3. Bakiye ve işlem geçmişindeki faiz tutarı kontrol edilir.
+4. Aynı işlemler PREMIUM hesap için tekrarlanır.
+
+| Hesap Türü | Beklenen Faiz | Gerçekleşen Faiz | Beklenen Bakiye | Gerçekleşen Bakiye |
+|---|---:|---:|---:|---:|
+| STANDARD | 2,50 TL | 2,00 TL | 1002,50 TL | 1002,00 TL |
+| PREMIUM | 4,17 TL | 4,00 TL | 1004,17 TL | 1004,00 TL |
+
+#### Değerlendirme
+
+Kaynak kodunda bakiye longValue() ile tam sayıya dönüştürülmekte
+ve faiz hesabı tam sayı aritmetiği ile gerçekleştirilmektedir.
+
+Sonucun double türündeki değişkene atanması, kaybolan ondalık
+kısmı geri getirmemektedir.
+
+Hata hem hesap bakiyesini hem de işlem geçmişindeki faiz tutarını
+etkilemektedir. İlgili testler @Tag("hata") ile etiketlenmiştir.
+
+<p align="center">
+  <img src="img/WB-Ilk-Test-Sonuclari.png" alt="H-09 faiz hesaplama hatası" width="750">
+</p>
+
+### 9.10 H-10 — Günlük Çekim Limitinde Tarih Kontrolü Hatası
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-10 |
+| İhlal edilen gereksinim | R-3.5, Gereksinimler Bölüm 3 |
+| Test ID | WB-10 |
+| Test tekniği | Beyaz kutu |
+| Etki seviyesi | Orta |
+| Yakalayan test | `withdraw_oncekiGunLimitDisindaOlmali` |
+| Beklenen davranış | Önceki günün çekiminin bugünkü limite dahil edilmemesi |
+| Gerçekleşen davranış | Önceki günün çekiminin de günlük toplama eklenmesi |
+| Test sonucu | Başarısız (FAILURE) |
+
+#### Yeniden Üretme Adımları
+
+1. 10000 TL bakiyeli STANDARD hesap oluşturulur.
+2. Hesaptan 4000 TL çekilir.
+3. TransactionRepository kullanılarak çekim kaydının tarihi
+   bir önceki güne alınır.
+4. Bugün için 2000 TL çekim yapılmak istenir.
+5. İşlemin başarılı olması ve bakiyenin 4000 TL olması beklenir.
+6. Günlük limit aşımı istisnası gözlemlenir.
+
+#### Hata Mesajı
+
+`LimitExceededException: Günlük çekim limiti aşıldı: 5000.0 TL`
+
+#### Değerlendirme
+
+TransactionService sınıfındaki getDailyWithdrawalTotal metodu
+işlemleri hesap numarası, işlem türü ve SUCCESS durumuna göre
+filtrelemekte ancak işlem tarihini kontrol etmemektedir.
+
+Bu nedenle önceki günlerin çekimleri de günlük limite dahil
+edilmektedir.
+
+İlgili test @Tag("hata") ile etiketlenmiştir.
+
+[H-10 terminal hata kanıtı](img/WB-Ikinci-Test-Sonuclari.png)
+
+### 9.11 H-11 — Aktif Olmayan Hesaplardan Para Çekme Hatası
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-11 |
+| İhlal edilen gereksinim | R-3.3 |
+| Test ID | WB-11, WB-12 |
+| Test tekniği | Beyaz kutu |
+| Etki seviyesi | Yüksek |
+| Yakalayan test | `withdraw_dondurulmusHesap_reddedilmeli` |
+| Yakalayan test | `withdraw_kapaliHesap_reddedilmeli` |
+| Beklenen davranış | Çekimin reddedilmesi ve bakiyenin korunması |
+| Gerçekleşen davranış | Çekimin başarılı olması ve bakiyenin azalması |
+| Test sonucu | Başarısız (FAILURE) |
+
+#### Yeniden Üretme Adımları
+
+1. 1000 TL bakiyeli STANDARD hesap oluşturulur.
+2. Hesap FROZEN durumuna getirilir.
+3. Hesaptan 100 TL çekilmeye çalışılır.
+4. İstisna oluşmadığı ve bakiyenin 900 TL'ye düştüğü gözlemlenir.
+5. CLOSED durumundaki hesap için de aynı davranış araştırılır.
+
+CLOSED hesap testi için AccountRepository kullanılarak
+1000 TL bakiyeli kontrollü bir kapalı hesap verisi hazırlanmıştır.
+Bu veri, durum kontrolünü bakiye kontrolünden bağımsız olarak
+incelemek amacıyla oluşturulmuştur.
+
+| Hesap Durumu | Beklenen Bakiye | Gerçekleşen Bakiye |
+|---|---:|---:|
+| FROZEN | 1000 TL | 900 TL |
+| CLOSED (kontrollü test verisi) | 1000 TL | 900 TL |
+
+#### Değerlendirme
+
+AccountService sınıfındaki withdraw metodunda hesap durumunu
+kontrol eden requireActive çağrısı bulunmamaktadır.
+
+Bu nedenle aktif olmayan hesaplardan para çekilmesi
+engellenmemektedir.
+
+İlgili iki test @Tag("hata") ile etiketlenmiştir.
+
+[H-11 terminal hata kanıtı](img/WB-Ikinci-Test-Sonuclari.png)
+
+### 9.12 H-12 — Başarısız İşlem Kaydı Oluşturulmaması
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-12 |
+| İhlal edilen gereksinim | R-2.7, R-3.8, Gereksinimler Bölüm 6 |
+| Test ID | WB-16, WB-17 |
+| Test tekniği | Beyaz kutu |
+| Etki seviyesi | Yüksek |
+| Yakalayan test | `deposit_basarisizIslemKaydi_olusturulmali` |
+| Yakalayan test | `withdraw_basarisizIslemKaydi_olusturulmali` |
+| Beklenen davranış | Reddedilen işlemin FAILED olarak kaydedilmesi |
+| Gerçekleşen davranış | İşlem kaydının oluşturulmaması |
+| Test sonucu | Başarısız (FAILURE) |
+
+#### Yeniden Üretme Adımları
+
+1. 1000 TL bakiyeli STANDARD hesap oluşturulur.
+2. Hesaba -100 TL yatırılmaya çalışılır.
+3. İşlemin reddedildiği ve bakiyenin korunduğu doğrulanır.
+4. İşlem geçmişinde FAILED kaydı aranır.
+5. Ayrı bir 1000 TL bakiyeli hesapta 1500 TL çekim denenir.
+6. Başarısız çekim için işlem kaydı kontrol edilir.
+
+| İşlem | Beklenen Kayıt Sayısı | Gerçekleşen Kayıt Sayısı |
+|---|---:|---:|
+| Negatif tutarlı yatırma | 1 | 0 |
+| Yetersiz bakiyeli çekim | 1 | 0 |
+
+#### Hata Mesajı
+
+`expected: <1> but was: <0>`
+
+#### Değerlendirme
+
+Para yatırma ve çekme metotlarında reddedilen işlemler için
+FAILED kayıt oluşturma mekanizması bulunmamaktadır.
+
+TransactionService.record metodu mevcut haliyle SUCCESS
+durumunda kayıt oluşturmaktadır.
+
+İşlem geçmişinin eksik olması finansal işlem takibini ve
+denetlenebilirliği olumsuz etkilemektedir.
+
+İlgili iki test @Tag("hata") ile etiketlenmiştir.
+Uygulamanın mevcut kaynak koduna müdahale edilmemiştir.
+
+<p align="center">
+  <img src="img/WB-Ikinci-Test-Sonuclari.png" alt="H-10 H-11 ve H-12 hata kanıtları" width="750">
+</p>
 
 
 
