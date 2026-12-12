@@ -1295,11 +1295,182 @@ Yeniden düzenleme sonrasında hata etiketli testler hariç tutularak çalışt�
 ---
 
 ## 5. BDD Senaryoları
-(Feature dosyalarının listesi ve açıklamaları)
+
+Davranış Odaklı Geliştirme (Behavior Driven Development - BDD)
+yaklaşımı kapsamında BankAccount API uygulamasının iş kurallarına
+uygunluğu Cucumber ve Gherkin kullanılarak test edilmiştir.
+
+Test senaryoları Gereksinimler belgesi esas alınarak Given, When,
+Then ve And adımlarıyla hazırlanmıştır. Benzer davranışların farklı
+girdi değerleriyle test edilmesi için Scenario Outline ve Examples
+yapıları kullanılmıştır.
+
+Örnek feature dosyası dışında beş yeni feature dosyası oluşturulmuş
+ve bunlara ait Java adım tanımları gerçekleştirilmiştir.
+
+### 5.1 Feature Dosyaları ve Test Sonuçları
 
 | Feature Dosyası | Senaryo Sayısı | Açıklama | Sonuç |
-|-----------------|----------------|----------|-------|
-| | | | |
+|---|---:|---|---|
+| hesap_acma.feature | 5 | Geçerli ve geçersiz hesap açma işlemleri | 4 başarılı, 1 başarısız |
+| para_cekme.feature | 8 | Para çekme, bakiye ve limit kontrolleri | 6 başarılı, 2 başarısız |
+| transfer.feature | 13 | Hesaplar arası transfer ve geçersiz transfer işlemleri | 10 başarılı, 3 başarısız |
+| hesap_durumu.feature | 11 | Hesap dondurma, aktifleştirme ve kapatma işlemleri | 8 başarılı, 3 başarısız |
+| faiz_hesaplama.feature | 7 | Aylık faiz hesaplama ve hesap durumu kontrolleri | 4 başarılı, 3 başarısız |
+| **Toplam** | **44** | | **32 başarılı, 12 başarısız** |
+
+Projede hazır olarak bulunan ornek_senaryo.feature dosyasındaki
+iki senaryo yukarıdaki toplam sayıya dahil edilmemiştir.
+
+### 5.2 Dosya Organizasyonu
+
+Feature dosyaları aşağıdaki dizinde oluşturulmuştur:
+
+`src/test/resources/features/`
+
+Java adım tanımları aşağıdaki pakette gerçekleştirilmiştir:
+
+`tr.edu.sakarya.bil002.bdd`
+
+| Feature Dosyası | Java Adım Tanımı |
+|---|---|
+| hesap_acma.feature | HesapAcmaAdimlari.java |
+| para_cekme.feature | ParaCekmeAdimlari.java |
+| transfer.feature | TransferAdimlari.java |
+| hesap_durumu.feature | HesapDurumuAdimlari.java |
+| faiz_hesaplama.feature | FaizHesaplamaAdimlari.java |
+
+### 5.3 Feature Bazlı Test Kanıtları
+
+#### Hesap Açma
+
+<p align="center">
+  <img src="img/BDD-Hesap-Acma-Test-Sonuclari.png" width="900">
+</p>
+
+#### Para Çekme
+
+<p align="center">
+  <img src="img/BDD-Para-Cekme-Test-Sonuclari.png" width="900">
+</p>
+
+#### Transfer
+
+<p align="center">
+  <img src="img/BDD-Transfer-Test-Sonuclari.png" width="900">
+</p>
+
+#### Hesap Durumu
+
+<p align="center">
+  <img src="img/BDD-Hesap-Durumu-Test-Sonuclari.png" width="900">
+</p>
+
+#### Faiz Hesaplama
+
+<p align="center">
+  <img src="img/BDD-Faiz-Hesaplama-Test-Sonuclari.png" width="900">
+</p>
+
+### 5.4 Hata Etiketli Senaryolar Hariç Test Sonuçları
+
+Uygulamadaki gereksinim ihlallerini tespit eden senaryolar
+`@hata` etiketi ile işaretlenmiştir.
+
+Başarılı senaryoların toplu olarak doğrulanması için aşağıdaki
+komut kullanılmıştır:
+
+`mvn test "-Dtest=CucumberRunnerTest" "-Dcucumber.filter.tags=not @hata"`
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Toplam senaryo | 46 |
+| Başarılı senaryo | 34 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 12 |
+| Çalıştırılan senaryoların başarı oranı | %100 |
+| Toplam çalışma süresi | 21,349 saniye |
+| Maven sonucu | BUILD SUCCESS |
+
+Hariç tutulan 12 senaryo, uygulamadaki mevcut hataları tespit eden
+hata etiketli senaryolardır. Başarılı 34 senaryonun 32'si bu çalışma
+kapsamında hazırlanmış, ikisi ise başlangıç projesinden alınmıştır.
+
+<p align="center">
+  <img src="img/BDD-Genel-Basarili-Test-Sonuclari.png" width="900">
+</p>
+
+### 5.5 Hata Etiketli Senaryoların Doğrulanması
+
+Hata etiketli senaryoların mevcut gereksinim ihlallerini tespit
+etmeye devam ettiğini doğrulamak için aşağıdaki komut kullanılmıştır:
+
+`mvn test "-Dtest=CucumberRunnerTest" "-Dcucumber.filter.tags=@hata"`
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Toplam senaryo | 46 |
+| Çalıştırılan hata senaryosu | 12 |
+| Failures | 12 |
+| Errors | 0 |
+| Skipped | 34 |
+| Toplam çalışma süresi | 13,940 saniye |
+| Maven sonucu | BUILD FAILURE |
+
+Hata etiketli senaryoların tamamı beklenen şekilde başarısız
+olmuştur. Bu sonuç, ilgili uygulama hatalarının BDD yöntemiyle
+yeniden tespit edildiğini göstermektedir.
+
+<p align="center">
+  <img src="img/BDD-Genel-Hata-Test-Sonuclari.png" width="900">
+</p>
+
+### 5.6 Regresyon Testi ve Checkstyle Kontrolü
+
+BDD senaryolarının eklenmesinin ardından projenin genel testleri
+yeniden çalıştırılmıştır.
+
+`mvn test -DexcludedGroups=hata`
+
+`mvn checkstyle:check`
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Genel Maven test sayısı | 106 |
+| Başarılı test | 106 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Maven sonucu | BUILD SUCCESS |
+| Checkstyle ihlal sayısı | 0 |
+| Checkstyle sonucu | BUILD SUCCESS |
+
+<p align="center">
+  <img src="img/BDD-Genel-Regresyon-Checkstyle-Sonuclari.png" width="900">
+</p>
+
+### 5.7 Değerlendirme
+
+BDD tekniği kapsamında beş yeni feature dosyasında toplam 44
+senaryo hazırlanmıştır. Bu senaryoların 32'si başarılı olmuş,
+12'si uygulamadaki mevcut gereksinim ihlallerini ortaya çıkarmıştır.
+
+Hazırlanan senaryolar ile hesap açma, para çekme, transfer,
+hesap durumu ve faiz hesaplama işlemlerinin iş kurallarına
+uygunluğu incelenmiştir.
+
+Önceki kara kutu ve beyaz kutu testlerinde bulunan bazı hatalar
+BDD yöntemiyle de doğrulanmıştır. Aynı uygulama hatasını tespit
+eden farklı senaryolar bağımsız uygulama hataları olarak
+sayılmamıştır.
+
+Hata etiketli senaryolar hariç tutulduğunda projenin genel
+testlerinin tamamı başarılı olmuştur. BDD çalışması sırasında
+uygulamanın mevcut kaynak kodundaki kasıtlı hatalara müdahale
+edilmemiştir.
+
+---
 
 ---
 
@@ -2019,7 +2190,48 @@ Uygulamanın mevcut kaynak koduna müdahale edilmemiştir.
   <img src="img/WB-Ikinci-Test-Sonuclari.png" alt="H-10 H-11 ve H-12 hata kanıtları" width="750">
 </p>
 
+### 9.13 Mevcut Hataların BDD Senaryolarıyla Doğrulanması
 
+Davranış Odaklı Geliştirme (BDD) kapsamında hazırlanan
+senaryolar ile önceki test aşamalarında tespit edilen
+gereksinim ihlalleri yeniden doğrulanmıştır.
+
+| Hata No | Feature Dosyası | Doğrulanan Davranış | Başarısız Senaryo Sayısı |
+|---|---|---|---:|
+| H-02 | hesap_acma.feature | Negatif başlangıç bakiyesiyle hesap açılması | 1 |
+| H-03 | para_cekme.feature | Bakiyenin tamamının çekilememesi | 1 |
+| H-05 | transfer.feature | FROZEN ve CLOSED durumundaki hedef hesaplara transfer yapılabilmesi | 2 |
+| H-06 | transfer.feature | Aynı hesaba transfer yapılabilmesi | 1 |
+| H-07 | hesap_durumu.feature | Sıfır olmayan bakiyeli ACTIVE ve FROZEN hesapların kapatılabilmesi | 2 |
+| H-08 | hesap_durumu.feature | Dondurulmuş hesabın yeniden dondurulabilmesi | 1 |
+| H-09 | faiz_hesaplama.feature | Faiz hesaplamasında hassasiyet kaybı | 3 |
+| H-11 | para_cekme.feature | Dondurulmuş hesaptan para çekilebilmesi | 1 |
+| **Toplam** | | **8 farklı uygulama hatası** | **12** |
+
+#### Test Kanıtı
+
+<p align="center">
+  <img src="img/BDD-Genel-Hata-Test-Sonuclari.png" width="900">
+</p>
+
+#### Değerlendirme
+
+BDD testleri kapsamında 12 hata etiketli senaryo
+çalıştırılmış ve tamamı beklenen şekilde başarısız olmuştur.
+
+Bu senaryolar, önceki kara kutu ve beyaz kutu
+testlerinde tespit edilen sekiz farklı uygulama
+hatasını yeniden doğrulamıştır.
+
+Aynı uygulama hatasını tespit eden birden fazla
+senaryo yeni bir hata olarak değerlendirilmemiştir.
+
+Bu nedenle toplam farklı uygulama hatası sayısı 12
+olarak korunmuştur.
+
+İlgili BDD senaryoları `@hata` etiketi ile
+işaretlenmiş ve uygulamanın mevcut kasıtlı
+hatalarına müdahale edilmemiştir.
 
 ---
 
