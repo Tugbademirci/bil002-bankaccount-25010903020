@@ -5,6 +5,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.Tag;
 import tr.edu.sakarya.bil002.exception.LimitExceededException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.junit.jupiter.api.function.Executable;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -562,30 +564,209 @@ class AccountServiceBlackBoxTest {
 
     // ===================== DURUM GEÇİŞ TESTLERİ =====================
 
+
+    // ST-01 - R-5.1, R-5.2
+    // ACTIVE -> FROZEN
     @Test
     void hesap_aktiftenDonduruldu() {
-        // TODO
+        var hesap = accountService.createAccount(
+                "ST 01", "STANDARD", 1000.0);
+
+        String no = hesap.getAccountNumber();
+
+        hesapBilgileriniDogrula(no, 1000.0, "ACTIVE");
+
+        accountService.freezeAccount(no);
+
+        hesapBilgileriniDogrula(no, 1000.0, "FROZEN");
     }
 
+    // ST-02 - R-6.1, G-4
+    // ACTIVE hesabin dondurmasi kaldirilamaz.
     @Test
-    void hesap_donduruldutanAktife() {
-        // TODO
+    void hesap_st02_aktifHesapCozme_reddedilmeli() {
+        var hesap = accountService.createAccount(
+                "ST 02", "STANDARD", 1000.0);
+
+        String no = hesap.getAccountNumber();
+
+        durumGecisiReddedilmeli(
+                no, 1000.0, "ACTIVE",
+                () -> accountService.unfreezeAccount(no));
     }
 
+    // ST-03 - R-7.1, R-7.2, R-7.3
+    // ACTIVE -> CLOSED, bakiye 0 TL
     @Test
     void hesap_aktiftenKapali() {
-        // TODO
+        var hesap = accountService.createAccount(
+                "ST 03", "STANDARD", 0.0);
+
+        String no = hesap.getAccountNumber();
+
+        hesapBilgileriniDogrula(no, 0.0, "ACTIVE");
+
+        accountService.closeAccount(no);
+
+        hesapBilgileriniDogrula(no, 0.0, "CLOSED");
     }
 
+    // ST-04 - R-7.2, G-4
+    // Bakiyesi olan ACTIVE hesap kapatilamaz.
+    @Tag("hata")
     @Test
-    void hesap_kapaliHesapYenidenAcilamaz() {
-        // TODO
+    void hesap_st04_aktifBakiyeliKapatma_reddedilmeli() {
+        var hesap = accountService.createAccount(
+                "ST 04", "STANDARD", 1000.0);
+
+        String no = hesap.getAccountNumber();
+
+        durumGecisiReddedilmeli(
+                no, 1000.0, "ACTIVE",
+                () -> accountService.closeAccount(no));
     }
 
+    // ST-05 - R-5.1, G-4
+    // FROZEN hesap yeniden dondurulamaz.
+    @Tag("hata")
+    @Test
+    void hesap_st05_tekrarDondurma_reddedilmeli() {
+        var hesap = accountService.createAccount(
+                "ST 05", "STANDARD", 1000.0);
+
+        String no = hesap.getAccountNumber();
+
+        accountService.freezeAccount(no);
+
+        durumGecisiReddedilmeli(
+                no, 1000.0, "FROZEN",
+                () -> accountService.freezeAccount(no));
+    }
+
+    // ST-06 - R-6.1, R-6.2
+    // FROZEN -> ACTIVE
+    @Test
+    void hesap_donduruldutanAktife() {
+        var hesap = accountService.createAccount(
+                "ST 06", "STANDARD", 1000.0);
+
+        String no = hesap.getAccountNumber();
+
+        accountService.freezeAccount(no);
+
+        hesapBilgileriniDogrula(no, 1000.0, "FROZEN");
+
+        accountService.unfreezeAccount(no);
+
+        hesapBilgileriniDogrula(no, 1000.0, "ACTIVE");
+    }
+
+    // ST-07 - R-7.1, R-7.2, R-7.3
+    // FROZEN -> CLOSED, bakiye 0 TL
     @Test
     void hesap_dondurulmusHesapKapatma_bakiyeSifirsa() {
-        // TODO
+        var hesap = accountService.createAccount(
+                "ST 07", "STANDARD", 0.0);
+
+        String no = hesap.getAccountNumber();
+
+        accountService.freezeAccount(no);
+
+        hesapBilgileriniDogrula(no, 0.0, "FROZEN");
+
+        accountService.closeAccount(no);
+
+        hesapBilgileriniDogrula(no, 0.0, "CLOSED");
     }
+
+    // ST-08 - R-7.2, G-4
+    // Bakiyesi olan FROZEN hesap kapatilamaz.
+    @Tag("hata")
+    @Test
+    void hesap_st08_dondurulmusBakiyeliKapatma_reddedilmeli() {
+        var hesap = accountService.createAccount(
+                "ST 08", "STANDARD", 1000.0);
+
+        String no = hesap.getAccountNumber();
+
+        accountService.freezeAccount(no);
+
+        durumGecisiReddedilmeli(
+                no, 1000.0, "FROZEN",
+                () -> accountService.closeAccount(no));
+    }
+
+    // ST-09 - R-5.1, R-7.4, G-4
+    // CLOSED hesap dondurulamaz.
+    @Test
+    void hesap_st09_kapaliHesapDondurma_reddedilmeli() {
+        var hesap = accountService.createAccount(
+                "ST 09", "STANDARD", 0.0);
+
+        String no = hesap.getAccountNumber();
+
+        accountService.closeAccount(no);
+
+        durumGecisiReddedilmeli(
+                no, 0.0, "CLOSED",
+                () -> accountService.freezeAccount(no));
+    }
+
+    // ST-10 - R-6.1, R-7.4, G-4
+    // CLOSED hesap tekrar aktif hale getirilemez.
+    @Test
+    void hesap_kapaliHesapYenidenAcilamaz() {
+        var hesap = accountService.createAccount(
+                "ST 10", "STANDARD", 0.0);
+
+        String no = hesap.getAccountNumber();
+
+        accountService.closeAccount(no);
+
+        durumGecisiReddedilmeli(
+                no, 0.0, "CLOSED",
+                () -> accountService.unfreezeAccount(no));
+    }
+
+    // ST-11 - R-7.1, G-4
+    // CLOSED hesap yeniden kapatilamaz.
+    @Test
+    void hesap_st11_tekrarKapatma_reddedilmeli() {
+        var hesap = accountService.createAccount(
+                "ST 11", "STANDARD", 0.0);
+
+        String no = hesap.getAccountNumber();
+
+        accountService.closeAccount(no);
+
+        durumGecisiReddedilmeli(
+                no, 0.0, "CLOSED",
+                () -> accountService.closeAccount(no));
+    }
+
+    // Gecersiz durum gecislerini kontrol eden yardimci metot
+    private void durumGecisiReddedilmeli(
+            String hesapNumarasi,
+            double beklenenBakiye,
+            String beklenenDurum,
+            Executable islem) {
+
+        hesapBilgileriniDogrula(
+                hesapNumarasi, beklenenBakiye, beklenenDurum);
+
+        assertAll(
+                () -> assertThrows(
+                        RuntimeException.class, islem),
+
+                () -> hesapBilgileriniDogrula(
+                        hesapNumarasi,
+                        beklenenBakiye,
+                        beklenenDurum)
+        );
+    }
+
+
+
 
     // ===================== KARAR TABLOSU — Transfer kuralları =====================
 

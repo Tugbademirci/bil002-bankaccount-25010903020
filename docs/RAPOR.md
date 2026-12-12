@@ -621,9 +621,206 @@ değişiklik yapılmamıştır.
 
 ### 2.4 Durum Geçiş Tablosu
 
+Durum geçiş testi (State Transition Testing - ST)
+tekniği kullanılarak hesapların ACTIVE, FROZEN
+ve CLOSED durumları arasındaki geçişler
+incelenmiştir.
+
+Test vakaları Gereksinimler belgesinin 4.2
+Durum Geçiş Tablosundaki bütün satırlar esas
+alınarak hazırlanmıştır.
+
+R-5.1, R-5.2, R-6.1, R-6.2, R-7.1, R-7.2,
+R-7.3, R-7.4 ve G-4 gereksinimleri
+dikkate alınmıştır.
+
+Toplam dört geçerli ve yedi geçersiz durum
+geçişi için 11 bağımsız test oluşturulmuştur.
+
+#### 2.4.1 Durum Geçiş Test Vakaları
+
+Her test için bağımsız bir STANDARD hesap
+oluşturulmuştur. Başlangıç bakiyesi, test
+edilen koşula göre 0 TL veya 1.000 TL
+olarak belirlenmiştir.
+
 | Test ID | Başlangıç Durumu | Olay | Beklenen Durum | Gerçekleşen Durum | Sonuç |
-|---------|------------------|------|----------------|-------------------|-------|
-| ST-01 | | | | | ✔ / ✘ |
+|---|---|---|---|---|---|
+| ST-01 | ACTIVE | Dondurma | FROZEN | FROZEN | ✔ |
+| ST-02 | ACTIVE | Dondurmayı kaldırma | ACTIVE, ret | ACTIVE, ret | ✔ |
+| ST-03 | ACTIVE, 0 TL | Kapatma | CLOSED | CLOSED | ✔ |
+| ST-04 | ACTIVE, 1.000 TL | Kapatma | ACTIVE, ret | CLOSED, istisna yok (H-07) | ✘ |
+| ST-05 | FROZEN | Tekrar dondurma | FROZEN, ret | FROZEN, istisna yok (H-08) | ✘ |
+| ST-06 | FROZEN | Dondurmayı kaldırma | ACTIVE | ACTIVE | ✔ |
+| ST-07 | FROZEN, 0 TL | Kapatma | CLOSED | CLOSED | ✔ |
+| ST-08 | FROZEN, 1.000 TL | Kapatma | FROZEN, ret | CLOSED, istisna yok (H-07) | ✘ |
+| ST-09 | CLOSED | Dondurma | CLOSED, ret | CLOSED, ret | ✔ |
+| ST-10 | CLOSED | Dondurmayı kaldırma | CLOSED, ret | CLOSED, ret | ✔ |
+| ST-11 | CLOSED | Tekrar kapatma | CLOSED, ret | CLOSED, ret | ✔ |
+
+#### 2.4.2 Test ID ve Test Metodu Eşleştirmesi
+
+Bütün durum geçiş testleri
+AccountServiceBlackBoxTest.java sınıfında
+gerçekleştirilmiştir.
+
+| Test ID | Test Metodu | Gereksinim |
+|---|---|---|
+| ST-01 | `hesap_aktiftenDonduruldu` | R-5.1, R-5.2 |
+| ST-02 | `hesap_st02_aktifHesapCozme_reddedilmeli` | R-6.1, G-4 |
+| ST-03 | `hesap_aktiftenKapali` | R-7.1, R-7.2, R-7.3 |
+| ST-04 | `hesap_st04_aktifBakiyeliKapatma_reddedilmeli` | R-7.2, G-4 |
+| ST-05 | `hesap_st05_tekrarDondurma_reddedilmeli` | R-5.1, G-4 |
+| ST-06 | `hesap_donduruldutanAktife` | R-6.1, R-6.2 |
+| ST-07 | `hesap_dondurulmusHesapKapatma_bakiyeSifirsa` | R-7.1, R-7.2, R-7.3 |
+| ST-08 | `hesap_st08_dondurulmusBakiyeliKapatma_reddedilmeli` | R-7.2, G-4 |
+| ST-09 | `hesap_st09_kapaliHesapDondurma_reddedilmeli` | R-5.1, R-7.4, G-4 |
+| ST-10 | `hesap_kapaliHesapYenidenAcilamaz` | R-6.1, R-7.4, G-4 |
+| ST-11 | `hesap_st11_tekrarKapatma_reddedilmeli` | R-7.1, G-4 |
+
+Testlerde ortak kontrollerin tekrarını azaltmak
+amacıyla aşağıdaki yardımcı metotlar
+kullanılmıştır:
+
+- `hesapBilgileriniDogrula()`
+- `durumGecisiReddedilmeli()`
+
+Geçersiz durum geçişlerinin test edilmesinde
+JUnit 5 assertAll metodu kullanılmıştır.
+
+Bu sayede beklenen istisnanın fırlatılmaması
+durumunda da hesabın bakiye ve durum
+kontrolleri gerçekleştirilebilmiştir.
+
+Yardımcı metotlar bağımsız test vakası
+olarak sayılmamıştır.
+
+#### 2.4.3 Genel Durum Geçiş Test Sonuçları
+
+Testler aşağıdaki Maven komutuyla
+çalıştırılmıştır:
+
+`mvn test "-Dtest=AccountServiceBlackBoxTest#hesap_*"`
+
+| Ölçüt | Sonuç |
+|---|---|
+| Test tarihi | 12.12.2026 |
+| Toplam test | 11 |
+| Başarılı test | 8 |
+| Failures | 3 |
+| Errors | 0 |
+| Skipped | 0 |
+| Başarı oranı | %72,73 |
+| Toplam çalışma süresi | 26,066 saniye |
+| Maven sonucu | BUILD FAILURE |
+
+Üç başarısız testte toplam beş assertion
+başarısızlığı raporlanmıştır.
+
+| Test ID | Assertion başarısızlığı | Açıklama |
+|---|---:|---|
+| ST-04 | 2 | İstisna fırlatılmadı ve hesap CLOSED durumuna geçti. |
+| ST-05 | 1 | Beklenen istisna fırlatılmadı. |
+| ST-08 | 2 | İstisna fırlatılmadı ve hesap CLOSED durumuna geçti. |
+
+<p align="center">
+  <img src="img/ST-Genel-Test-Sonuclari.png" alt="Genel durum geçiş testi sonuçları" width="750">
+</p>
+
+#### 2.4.4 Hata Etiketli Testler Hariç Test Sonuçları
+
+Gereksinim ihlallerini tespit eden ST-04,
+ST-05 ve ST-08 testleri `@Tag("hata")`
+ile işaretlenmiştir.
+
+Hata etiketli testler aşağıdaki komutla
+hariç tutularak diğer testler yeniden
+çalıştırılmıştır:
+
+`mvn test "-Dtest=AccountServiceBlackBoxTest#hesap_*" -DexcludedGroups=hata`
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çalıştırılan test | 8 |
+| Başarılı test | 8 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Başarı oranı | %100 |
+| Toplam çalışma süresi | 33,377 saniye |
+| Maven sonucu | BUILD SUCCESS |
+
+<p align="center">
+  <img src="img/ST-Basarili-Test-Sonuclari.png" alt="Başarılı durum geçiş testleri" width="750">
+</p>
+
+#### 2.4.5 Değerlendirme
+
+Durum geçiş testi sonucunda iki yeni
+gereksinim ihlali tespit edilmiştir.
+
+H-07 numaralı hata, hem ACTIVE hem FROZEN
+durumundaki sıfır olmayan bakiyeye sahip
+hesapların kapatılabilmesidir.
+
+H-08 numaralı hata ise zaten FROZEN
+durumunda olan hesabın yeniden dondurulmak
+istenmesi durumunda işlemin reddedilmemesidir.
+
+Geçerli dört durum geçişinin tamamı
+başarılı olmuştur. Yedi geçersiz durum
+geçişinden dördü beklenen şekilde
+reddedilmiş, üçünde gereksinim ihlali
+gözlemlenmiştir.
+
+Hata etiketli testler hariç tutulduğunda
+kalan sekiz testin tamamı başarılı olmuştur.
+
+Bu testlerde servis katmanındaki istisna,
+bakiye ve hesap durumu kontrolleri
+gerçekleştirilmiştir. Kesin istisna türleri,
+HTTP durum kodları ve işlem geçmişi
+kontrolleri ayrıca ele alınacaktır.
+
+Uygulamanın mevcut kaynak kodunda herhangi
+bir değişiklik yapılmamıştır.
+
+#### 2.5 Kara Kutu Testlerinin Genel Değerlendirmesi
+
+| Test tekniği | Toplam test | Başarılı | Başarısız | Başarı oranı |
+|---|---:|---:|---:|---:|
+| Denklik sınıfı (EP) | 16 | 14 | 2 | %87,50 |
+| Sınır değer analizi (BVA) | 18 | 15 | 3 | %83,33 |
+| Karar tablosu (DT) | 19 | 16 | 3 | %84,21 |
+| Durum geçişi (ST) | 11 | 8 | 3 | %72,73 |
+| Toplam | 64 | 53 | 11 | %82,81 |
+
+Dört kara kutu test tekniği kapsamında
+toplam 64 test vakası hazırlanmış ve
+çalıştırılmıştır.
+
+Bu testlerden 53'ü başarılı olmuş,
+11'i uygulamadaki gereksinim ihlallerini
+ortaya çıkarmıştır.
+
+Aynı gereksinim ihlalini tespit eden
+testler ortak hata kayıtları altında
+gruplandırılmış ve toplam sekiz farklı
+hata kaydı oluşturulmuştur.
+
+Hata yakalayan 11 test `@Tag("hata")`
+etiketiyle işaretlenmiştir.
+
+Test teknikleri birbirini tamamlayacak
+şekilde kullanılmıştır. Denklik sınıfı
+testleri girdi sınıflarını, sınır değer
+analizi parasal sınırları, karar tablosu
+testleri koşul kombinasyonlarını ve durum
+geçiş testleri hesapların yaşam döngüsünü
+incelemiştir.
+
+
+
 
 ---
 
@@ -771,6 +968,8 @@ güncellenecektir.
 | H-04 | PREMIUM günlük çekim limitinin tam sınırında işlemin reddedilmesi | BVA | Orta |
 | H-05 | Aktif olmayan hedef hesaba transferin reddedilmemesi | Karar tablosu | Yüksek |
 | H-06 | Aynı hesaba transferin reddedilmemesi | Karar tablosu | Yüksek |
+| H-07 | Sıfır olmayan bakiyeyle hesap kapatılabilmesi | Durum geçişi | Yüksek |
+| H-08 | Dondurulmuş hesabın yeniden dondurulmasının reddedilmemesi | Durum geçişi | Yüksek |
 
 
 ### 9.1 H-01 — Sıfır Tutar Kontrolü Hatası
@@ -1057,6 +1256,139 @@ henüz doğrulanmamıştır.
 **Hata kanıtı:**
 
 [Transfer karar tablosu test sonuçları — DT-04](img/DT-Transfer-Test-Sonuclari.png)
+
+
+### 9.7 H-07 — Sıfır Olmayan Bakiyeyle Hesap Kapatma Hatası
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-07 |
+| Açıklama | Sıfır olmayan bakiyeye sahip ACTIVE ve FROZEN hesapların kapatılabilmesi |
+| İhlal edilen gereksinim | R-7.2, G-4 |
+| Test ID | ST-04, ST-08 |
+| Yakalayan test | `AccountServiceBlackBoxTest.hesap_st04_aktifBakiyeliKapatma_reddedilmeli` |
+| Yakalayan ek test | `AccountServiceBlackBoxTest.hesap_st08_dondurulmusBakiyeliKapatma_reddedilmeli` |
+| Hangi teknikle bulundu | Durum geçiş testi (ST) |
+| Etki seviyesi | Yüksek |
+| Hata etiketi | `@Tag("hata")` |
+| Beklenen davranış | Bakiyesi sıfır olmayan hesabın kapatılması reddedilmeli, bakiye ve mevcut hesap durumu korunmalıdır. |
+| Gerçekleşen davranış | İstisna fırlatılmadan hesap CLOSED durumuna geçirilmiştir. |
+| Test sonucu | Başarısız (FAILURE) |
+
+**Yeniden üretme adımları — ST-04:**
+
+1. Başlangıç bakiyesi 1.000 TL olan STANDARD hesap oluşturulur.
+2. Hesabın ACTIVE durumda olduğu doğrulanır.
+3. closeAccount metodu çağrılır.
+4. Beklenen istisnanın fırlatılmadığı gözlemlenir.
+5. Hesabın durumunun CLOSED olduğu görülür.
+
+**Yeniden üretme adımları — ST-08:**
+
+1. Başlangıç bakiyesi 1.000 TL olan STANDARD hesap oluşturulur.
+2. Hesap dondurularak FROZEN durumuna getirilir.
+3. closeAccount metodu çağrılır.
+4. Beklenen istisnanın fırlatılmadığı gözlemlenir.
+5. Hesabın durumunun CLOSED olduğu görülür.
+
+**Alınan hata mesajları:**
+
+ST-04:
+
+`Expected java.lang.RuntimeException to be thrown, but nothing was thrown.`
+
+`expected: <ACTIVE> but was: <CLOSED>`
+
+ST-08:
+
+`Expected java.lang.RuntimeException to be thrown, but nothing was thrown.`
+
+`expected: <FROZEN> but was: <CLOSED>`
+
+**Etki değerlendirmesi:**
+
+R-7.2 gereksinimine göre hesap bakiyesi tam
+olarak sıfır olmadan hesap kapatılamaz.
+
+Her iki senaryoda da hesap kapatma işlemi
+beklenen şekilde reddedilmemiş ve hesap
+CLOSED durumuna geçirilmiştir.
+
+CLOSED durumunun son durum olması nedeniyle
+müşterinin mevcut bakiyesine erişememesi
+riski oluşmaktadır.
+
+İş kuralının ihlal edildiği ve hesap durumunun
+hatalı değiştirildiği doğrulanmıştır. Doğrudan
+para kaybı henüz kanıtlanmadığından hata
+Yüksek seviyede değerlendirilmiştir.
+
+İki test aynı gereksinim ihlalini ortaya
+çıkardığından tek hata kaydı altında
+gruplandırılmıştır. Ortak kök neden henüz
+doğrulanmamıştır.
+
+İlgili testler hata etiketiyle işaretlenmiş
+ve uygulamanın mevcut kaynak koduna müdahale
+edilmemiştir.
+
+**Hata kanıtı:**
+
+[Durum geçiş testi sonuçları — ST-04 ve ST-08](img/ST-Genel-Test-Sonuclari.png)
+
+### 9.8 H-08 — Dondurulmuş Hesabın Yeniden Dondurulması Hatası
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-08 |
+| Açıklama | FROZEN durumundaki hesabın yeniden dondurulmasının reddedilmemesi |
+| İhlal edilen gereksinim | R-5.1 |
+| Test ID | ST-05 |
+| Yakalayan test | `AccountServiceBlackBoxTest.hesap_st05_tekrarDondurma_reddedilmeli` |
+| Hangi teknikle bulundu | Durum geçiş testi (ST) |
+| Etki seviyesi | Yüksek |
+| Hata etiketi | `@Tag("hata")` |
+| Beklenen davranış | Yeniden dondurma işlemi reddedilmeli, hesabın FROZEN durumu ve bakiyesi korunmalıdır. |
+| Gerçekleşen davranış | Beklenen istisna fırlatılmamış, hesap FROZEN durumunda kalmıştır. |
+| Test sonucu | Başarısız (FAILURE) |
+
+**Yeniden üretme adımları:**
+
+1. Başlangıç bakiyesi 1.000 TL olan STANDARD hesap oluşturulur.
+2. freezeAccount metodu çağrılarak hesap dondurulur.
+3. Hesabın FROZEN durumunda olduğu doğrulanır.
+4. Aynı hesap için freezeAccount metodu yeniden çağrılır.
+5. Beklenen istisnanın fırlatılmadığı gözlemlenir.
+6. Hesabın FROZEN durumunda kaldığı doğrulanır.
+
+**Alınan hata mesajı:**
+
+`Expected java.lang.RuntimeException to be thrown, but nothing was thrown.`
+
+**Etki değerlendirmesi:**
+
+R-5.1 gereksinimine göre yalnızca ACTIVE
+durumundaki hesaplar dondurulabilir.
+
+Zaten FROZEN durumunda olan hesabın yeniden
+dondurulma girişimi reddedilmelidir.
+
+Hesabın durumu değişmemiş olsa da işlemin
+beklenen şekilde reddedilmemesi açık bir
+iş kuralı ihlalidir.
+
+Bu nedenle hata Yüksek seviyede
+değerlendirilmiştir.
+
+İlgili test hata etiketiyle işaretlenmiş
+ve uygulamanın mevcut kaynak koduna
+müdahale edilmemiştir.
+
+**Hata kanıtı:**
+
+[Durum geçiş testi sonuçları — ST-05](img/ST-Genel-Test-Sonuclari.png)
+
+
 
 
 
