@@ -1543,8 +1543,12 @@ ortaya çıkarmıştır.
 
 ### 6.3 Genel Regresyon ve Checkstyle Sonuçları
 
-Hata etiketli testler hariç tutularak genel
-regresyon testi gerçekleştirilmiştir.
+Teslim öncesi ek endpoint testi geliştirilmeden önce,
+hata etiketli testler hariç tutularak genel regresyon
+testi gerçekleştirilmiştir.
+
+Ek endpoint testi sonrasındaki güncel regresyon
+sonuçları Bölüm 6.11'de sunulmuştur.
 
 `mvn test -DexcludedGroups=hata`
 
@@ -1828,6 +1832,71 @@ performans testlerinde ayrıca incelenecektir.
 
 Uygulamanın mevcut kasıtlı hatalarına
 müdahale edilmemiştir.
+
+### 6.11 Nihai Endpoint Kapsamı ve Ek Entegrasyon Testi
+
+Teslim öncesi yapılan kapsam kontrolünde uygulamadaki 13 endpoint, mevcut entegrasyon test metotlarıyla karşılaştırılmıştır.
+
+GET /api/accounts endpoint'i için olumlu test mevcut olmakla birlikte olumsuz istek senaryosunun eksik olduğu belirlenmiştir.
+
+Bu endpoint herhangi bir zorunlu istek parametresi veya istek gövdesi almadığından desteklenmeyen bir yanıt formatı üzerinden negatif test hazırlanmıştır.
+
+| Alan | Açıklama |
+|---|---|
+| Test metodu | `AccountControllerIntegrationTest.getAllAccounts_desteklenmeyenFormat_406Donmeli` |
+| HTTP metodu | GET |
+| Endpoint | /api/accounts |
+| Accept başlığı | application/xml |
+| Beklenen HTTP kodu | 406 Not Acceptable |
+| Gerçekleşen HTTP kodu | 406 Not Acceptable |
+| Test sonucu | PASS |
+
+Bu test, API referansında belirtilen JSON yanıt formatı temel alınarak oluşturulan ek bir HTTP protokolü doğrulamasıdır.
+
+#### Nihai Endpoint Kapsam Tablosu
+
+| Metot | Endpoint | Pozitif test | Negatif test |
+|---|---|---|---|
+| POST | /api/accounts | Var | Var |
+| GET | /api/accounts | Var | Var |
+| GET | /api/accounts/{no} | Var | Var |
+| POST | /api/accounts/{no}/deposit | Var | Var |
+| POST | /api/accounts/{no}/withdraw | Var | Var |
+| POST | /api/accounts/{no}/freeze | Var | Var |
+| POST | /api/accounts/{no}/unfreeze | Var | Var |
+| POST | /api/accounts/{no}/close | Var | Var |
+| POST | /api/accounts/{no}/interest | Var | Var |
+| GET | /api/accounts/{no}/transactions | Var | Var |
+| POST | /api/transactions/transfer | Var | Var |
+| GET | /api/transactions/{no} | Var | Var |
+| GET | /api/accounts/{no}/summary | Var | Var |
+| Toplam | 13 endpoint | 13/13 | 13/13 |
+
+Tablodaki kapsam değerleri test senaryolarının varlığını ifade etmektedir. Uygulamadaki mevcut hataları yakalayan negatif testlerin tamamının başarılı olduğu anlamına gelmemektedir.
+
+#### Güncel Regresyon Sonuçları
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Başarılı normal entegrasyon testi | 50 |
+| Başarılı genel regresyon testi | 153 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Pozitif endpoint kapsamı | %100 |
+| Negatif endpoint kapsamı | %100 |
+
+Hata etiketli testler hariç tutularak gerçekleştirilen nihai regresyon çalıştırması BUILD SUCCESS sonucuyla tamamlanmıştır.
+
+Bu ek test kapsamında uygulamanın üretim kodunda herhangi bir değişiklik yapılmamıştır. Önceden tespit edilen 14 farklı uygulama hatası korunmuştur.
+
+<p align="center">
+  <img src="img/IT-Son-Regresyon-153-Test.png" alt="153 başarılı regresyon testi" width="850">
+</p>
+
+<p align="center">
+  <img src="img/IT-Son-Checkstyle.png" alt="Nihai Checkstyle denetim sonucu" width="850">
+</p>
 
 ---
 
@@ -2294,10 +2363,10 @@ Normal regresyon testleri ile hata etiketli testlerin ayrı değerlendirilmesi s
 | H-06 | Aynı hesaba transferin reddedilmemesi | Karar tablosu | Yüksek |
 | H-07 | Sıfır olmayan bakiyeyle hesap kapatılabilmesi | Durum geçişi | Yüksek |
 | H-08 | Dondurulmuş hesabın yeniden dondurulmasının reddedilmemesi | Durum geçişi | Yüksek |
-| H-09 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Yüksek |
+| H-09 | Faiz hesaplamasında ondalık hassasiyet kaybı | Beyaz Kutu | Kritik |
 | H-10 | Önceki günlerin çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Orta |
 | H-11 | Aktif olmayan hesaplardan para çekilebilmesi | Beyaz Kutu | Yüksek |
-| H-12 | Başarısız para yatırma ve çekme kayıtlarının oluşturulmaması | Beyaz Kutu | Yüksek |
+| H-12 | Başarısız para yatırma ve çekme kayıtlarının oluşturulmaması | Beyaz Kutu | Düşük |
 | H-13 | Mevcut olmayan hesabın HTTP 404 yerine HTTP 200 döndürmesi | API / Entegrasyon | Orta |
 | H-14 | Eşzamanlı para yatırma işlemlerinde bakiye güncelleme kaybı | Performans ve eşzamanlılık testi | Kritik |
 
@@ -2726,9 +2795,9 @@ müdahale edilmemiştir.
 | İhlal edilen gereksinim | R-8.3, R-8.4, R-8.5 |
 | Test ID | WB-01, WB-02 |
 | Test tekniği | Beyaz kutu |
-| Etki seviyesi | Yüksek |
-| Yakalayan test | `calculateInterest_standartHesap_dogruFaiz` |
-| Yakalayan test | `calculateInterest_premiumHesap_dogruFaiz` |
+| Etki seviyesi | Kritik |
+| Yakalayan test | `AccountServiceWhiteBoxTest.calculateInterest_standartHesap_dogruFaiz` |
+| Yakalayan test | `AccountServiceWhiteBoxTest.calculateInterest_premiumHesap_dogruFaiz` |
 | Beklenen davranış | Aylık faizin kuruşa yuvarlanarak bakiyeye eklenmesi |
 | Gerçekleşen davranış | Faizin ondalık kısmının kaybolması |
 | Test sonucu | Başarısız (FAILURE) |
@@ -2769,7 +2838,7 @@ etkilemektedir. İlgili testler @Tag("hata") ile etiketlenmiştir.
 | Test ID | WB-10 |
 | Test tekniği | Beyaz kutu |
 | Etki seviyesi | Orta |
-| Yakalayan test | `withdraw_oncekiGunLimitDisindaOlmali` |
+| Yakalayan test | `AccountServiceWhiteBoxTest.withdraw_oncekiGunLimitDisindaOlmali` |
 | Beklenen davranış | Önceki günün çekiminin bugünkü limite dahil edilmemesi |
 | Gerçekleşen davranış | Önceki günün çekiminin de günlük toplama eklenmesi |
 | Test sonucu | Başarısız (FAILURE) |
@@ -2810,8 +2879,8 @@ edilmektedir.
 | Test ID | WB-11, WB-12 |
 | Test tekniği | Beyaz kutu |
 | Etki seviyesi | Yüksek |
-| Yakalayan test | `withdraw_dondurulmusHesap_reddedilmeli` |
-| Yakalayan test | `withdraw_kapaliHesap_reddedilmeli` |
+| Yakalayan test | `AccountServiceWhiteBoxTest.withdraw_dondurulmusHesap_reddedilmeli` |
+| Yakalayan test | `AccountServiceWhiteBoxTest.withdraw_kapaliHesap_reddedilmeli` |
 | Beklenen davranış | Çekimin reddedilmesi ve bakiyenin korunması |
 | Gerçekleşen davranış | Çekimin başarılı olması ve bakiyenin azalması |
 | Test sonucu | Başarısız (FAILURE) |
@@ -2854,9 +2923,9 @@ engellenmemektedir.
 | İhlal edilen gereksinim | R-2.7, R-3.8, Gereksinimler Bölüm 6 |
 | Test ID | WB-16, WB-17 |
 | Test tekniği | Beyaz kutu |
-| Etki seviyesi | Yüksek |
-| Yakalayan test | `deposit_basarisizIslemKaydi_olusturulmali` |
-| Yakalayan test | `withdraw_basarisizIslemKaydi_olusturulmali` |
+| Etki seviyesi | Düşük |
+| Yakalayan test | `AccountServiceWhiteBoxTest.deposit_basarisizIslemKaydi_olusturulmali` |
+| Yakalayan test | `AccountServiceWhiteBoxTest.withdraw_basarisizIslemKaydi_olusturulmali` |
 | Beklenen davranış | Reddedilen işlemin FAILED olarak kaydedilmesi |
 | Gerçekleşen davranış | İşlem kaydının oluşturulmaması |
 | Test sonucu | Başarısız (FAILURE) |
@@ -3259,8 +3328,10 @@ Bu dönem projesi kapsamında BankAccount API uygulaması farklı yazılım doğ
 | Beyaz kutu testi | %98,21 servis katmanı dal kapsamı |
 | TDD | Red-Green-Refactor döngüsü tamamlandı |
 | BDD | 46 senaryo, 34 başarılı normal senaryo, 12 hata senaryosu |
-| Entegrasyon testi | 46 başarılı normal entegrasyon testi |
-| Genel regresyon testi | 152 başarılı test |
+| Entegrasyon testi | 50 başarılı normal entegrasyon testi |
+| Genel regresyon testi | 153 başarılı test |
+| Pozitif endpoint kapsamı | %100 (13/13) |
+| Negatif endpoint kapsamı | %100 (13/13) |
 | Yerel Postman testi | 197 doğrulama, 173 başarılı, 24 başarısız |
 | Canlı Postman testi | 197 doğrulama, 173 başarılı, 24 başarısız |
 | JMeter yük testi | 50 kullanıcı, 2675 istek, %0 HTTP hata oranı |
@@ -3297,13 +3368,26 @@ Performans ve eşzamanlılık testleriyle diğer test tekniklerinde gözlemlenme
 
 ### 10.4 Genel Sonuç
 
-Hata etiketli testler hariç tutularak gerçekleştirilen nihai yerel regresyon çalıştırmasında 152 testin tamamı başarılı olmuştur.
+Hata etiketli testler hariç tutularak gerçekleştirilen nihai yerel regresyon çalıştırmasında 153 testin tamamı başarılı olmuştur. Ayrıca uygulamadaki 13 endpoint'in tamamı için pozitif ve negatif test senaryoları oluşturulmuştur.
 
 Checkstyle denetiminde herhangi bir kural ihlali bulunmamış ve servis katmanında hedeflenen %80 dal kapsamı aşılmıştır.
 
 Ödevin amacı doğrultusunda uygulamada tespit edilen mevcut hatalar düzeltilmemiş, ilgili gereksinimler ve test kanıtlarıyla raporlanmıştır. Üretim kodunda TDD kapsamında gerçekleştirilen yeni özellik dışında kasıtlı hataları gidermeye yönelik değişiklik yapılmamıştır.
 
 Proje sonucunda farklı test tekniklerinin birbirini tamamladığı ve yüksek kod kapsamının tek başına yazılımın hatasız olduğunu garanti etmediği görülmüştür.
+
+
+### 10.5 Projeye Yeniden Başlanması Durumunda Yapılabilecek İyileştirmeler
+
+Projeye yeniden başlanması durumunda gereksinimler ile test vakaları arasındaki izlenebilirlik ilişkisi, test sürecinin başlangıcında oluşturulacaktır. Böylece her gereksinimin hangi test teknikleriyle ve hangi test metotlarıyla doğrulandığı daha sistematik biçimde takip edilebilecektir.
+
+API testlerinde pozitif ve negatif endpoint kapsamı, testlerin geliştirilmesi sırasında oluşturulan bir kapsam tablosuyla takip edilecektir.
+
+Performans ve eşzamanlılık testleri projenin daha erken aşamalarında gerçekleştirilecektir. Özellikle finansal işlemlerde HTTP durum kodlarının yanı sıra hesap bakiyesi, işlem geçmişi ve veri bütünlüğü kontrolleri birlikte uygulanacaktır.
+
+Selenium testlerinde farklı çalışma ortamlarından kaynaklanabilecek kararsız davranışların araştırılması için testler birden fazla kez çalıştırılacak ve hata anındaki ekran görüntüleri ile tarayıcı kayıtları birlikte değerlendirilecektir.
+
+Bu iyileştirmeler sayesinde gereksinim ihlallerinin daha erken tespit edilmesi, test kapsamının daha kolay izlenmesi ve test sonuçlarının güvenilirliğinin artırılması hedeflenmektedir.
 
 
 ---

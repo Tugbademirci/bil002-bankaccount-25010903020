@@ -1177,5 +1177,11 @@ class AccountControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
+    @Test
+    void getAllAccounts_desteklenmeyenFormat_406Donmeli() throws Exception {
+        mockMvc.perform(get("/api/accounts")
+                .accept("application/xml"))
+                .andExpect(status().isNotAcceptable());
+    }
 
 }
