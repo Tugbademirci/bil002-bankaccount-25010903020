@@ -4,12 +4,11 @@
 
 **Öğrenci No:** 25010903020
 
-**Tarih:** 12.12.2026
+**Tarih:** 13.12.2026
 
 **Kısım 1 Repo URL (BankAccount):** https://github.com/Tugbademirci/bil002-bankaccount-25010903020
 
-**Kısım 2 Repo URL (Selenium + Cucumber):** Henüz oluşturulmadı.
-
+**Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/Tugbademirci/bil002-selenium-25010903020
 ---
 
 ## KISIM 1 — BankAccount API Testleri
@@ -2217,9 +2216,68 @@ Pipeline genel sonucu Success olarak tamamlanmıştır.
 Mevcut uygulama kaynak kodunda ve CI/CD yapılandırmasında
 herhangi bir değişiklik yapılmamıştır.
 
+
 Bu sonuçlar EP testlerinin tamamlandığı ara commit'e
-aittir. Nihai proje tamamlandığında CI/CD sonuçları
-güncellenecektir.
+aittir. Projenin sonraki aşamalarında gerçekleştirilen
+güncel CI/CD çalıştırmasının sonuçları Bölüm 8.5'te
+sunulmuştur.
+
+### 8.5 Güncel CI/CD Pipeline Sonuçları
+
+13 Aralık 2026 tarihinde performans ve eşzamanlılık testlerinin tamamlanmasının ardından GitHub Actions üzerinde BIL002 CI Pipeline #10 çalıştırılmıştır.
+
+#### 8.5.1 Pipeline Çalışma Sonuçları
+
+| Kontrol | Sonuç |
+|---|---|
+| Çalışma adı | BIL002 CI Pipeline #10 |
+| Commit | 7afb970 |
+| Dal | main |
+| Tetikleyici | Push |
+| Pipeline durumu | Success |
+| Toplam çalışma süresi | 1 dakika 9 saniye |
+| Checkstyle ihlali (yerel kontrol) | 0 |
+| Başarılı normal regresyon testi (yerel kontrol) | 152 |
+| Servis katmanı dal kapsamı | %98,21 |
+| Artifact sayısı | 3 |
+
+<p align="center">
+  <img src="img/BankAccount-CI-Guncel-Pipeline.png" alt="Güncel BankAccount CI/CD Pipeline sonucu" width="750">
+</p>
+
+#### 8.5.2 Hata Etiketli Testlerin Güncel Sonuçları
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Toplam hata etiketli test | 47 |
+| Hatayı yakalayan test | 47 |
+| Başarılı olan hata etiketli test | 0 |
+| Hata yakalama oranı | %100 |
+
+<p align="center">
+  <img src="img/BankAccount-CI-Hata-Testleri-Ozeti.png" alt="Hata etiketli testlerin GitHub Actions özeti" width="750">
+</p>
+
+Hata etiketli 47 testin tamamı beklenen başarısızlık sonucunu vermiştir. Hata etiketli testler normal regresyon testlerinden ayrı çalıştırılmıştır.
+
+Bu nedenle hata testlerine ilişkin başarısızlık kayıtları bulunmasına rağmen genel CI/CD Pipeline sonucu başarılıdır.
+
+Toplam 47 hata etiketli test, 47 farklı yazılım hatası anlamına gelmemektedir. Proje kapsamında farklı test teknikleri kullanılarak toplam 14 farklı uygulama hatası tespit edilmiştir. H-14 numaralı eşzamanlılık hatası JMeter ve Postman aracılığıyla ayrıca doğrulanmıştır.
+
+#### 8.5.3 Oluşturulan Artifact Dosyaları
+
+| Artifact | İçerik | Durum |
+|---|---|---|
+| checkstyle-report | Statik kod analizi sonuçları | Oluşturuldu |
+| jacoco-report | Kod kapsamı sonuçları | Oluşturuldu |
+| surefire-reports | Otomatik test sonuçları | Oluşturuldu |
+
+#### 8.5.4 Genel Değerlendirme
+
+GitHub Actions ile testlerin otomatik olarak çalıştırılması, test sonuçlarının raporlanması ve hata kanıtlarının saklanması sağlanmıştır.
+
+Normal regresyon testleri ile hata etiketli testlerin ayrı değerlendirilmesi sayesinde uygulamadaki mevcut hatalar gizlenmeden sürekli entegrasyon sürecinin başarılı şekilde tamamlanması sağlanmıştır.
+
 
 ---
 
@@ -3190,38 +3248,263 @@ de test edilmesi gerektiğini göstermektedir.
 
 ## 10. Sonuç ve Değerlendirme
 
+Bu dönem projesi kapsamında BankAccount API uygulaması farklı yazılım doğrulama ve sınama teknikleri kullanılarak sistematik biçimde test edilmiştir.
+
+### 10.1 Genel Test Sonuçları
+
+| Test tekniği | Elde edilen sonuç |
+|---|---|
+| Statik test | 0 Checkstyle ihlali |
+| Kara kutu testi | 64 test vakası, 53 başarılı, 11 başarısız |
+| Beyaz kutu testi | %98,21 servis katmanı dal kapsamı |
+| TDD | Red-Green-Refactor döngüsü tamamlandı |
+| BDD | 46 senaryo, 34 başarılı normal senaryo, 12 hata senaryosu |
+| Entegrasyon testi | 46 başarılı normal entegrasyon testi |
+| Genel regresyon testi | 152 başarılı test |
+| Yerel Postman testi | 197 doğrulama, 173 başarılı, 24 başarısız |
+| Canlı Postman testi | 197 doğrulama, 173 başarılı, 24 başarısız |
+| JMeter yük testi | 50 kullanıcı, 2675 istek, %0 HTTP hata oranı |
+| Ortalama yanıt süresi | 63,95 ms |
+| P95 yanıt süresi | 102,20 ms |
+| Toplam farklı uygulama hatası | 14 |
+| Canlı serviste doğrulanan hata | 13 |
+
+Tablodaki test sayıları farklı test katmanlarına ait olduğundan birbirleriyle toplanarak toplam bağımsız test sayısı olarak değerlendirilmemelidir.
+
+### 10.2 Tespit Edilen Hataların Değerlendirilmesi
+
+Test çalışmaları sonucunda toplam 14 farklı gereksinim ihlali tespit edilmiştir.
+
+Hatalar; girdi doğrulama, parasal sınır değerleri, hesap durumları, transfer işlemleri, faiz hesaplama, işlem geçmişi, HTTP durum kodları ve eşzamanlı işlem yönetimi gibi farklı alanlarda ortaya çıkmıştır.
+
+H-14 numaralı eşzamanlılık hatası çalışmanın önemli bulgularından biridir. Yük testi sırasında 2675 para yatırma isteğinin tamamı başarılı HTTP yanıtı vermiş ve işlem geçmişinde başarılı olarak kaydedilmiştir.
+
+Buna rağmen beklenen 27750 TL hesap bakiyesi yerine 16890 TL bakiye elde edilmiş ve 10860 TL tutarında bakiye tutarsızlığı tespit edilmiştir.
+
+Bu sonuç, yalnızca HTTP durum kodlarının veya işlem başarı oranlarının kontrol edilmesinin finansal veri bütünlüğünü doğrulamak için yeterli olmadığını göstermektedir.
+
+### 10.3 Test Tekniklerinin Katkısı
+
+Denklik sınıfı bölümleme, sınır değer analizi, karar tablosu ve durum geçiş testleriyle uygulamanın fonksiyonel davranışları incelenmiştir.
+
+Beyaz kutu testleriyle servis katmanındaki kontrol akışları ve dallar değerlendirilmiştir.
+
+TDD yaklaşımıyla hesap özeti özelliği geliştirilmiş, BDD yaklaşımıyla iş kurallarının okunabilir ve çalıştırılabilir senaryolar üzerinden doğrulanması sağlanmıştır.
+
+Entegrasyon ve Postman testleriyle uygulamanın API seviyesindeki davranışları incelenmiştir.
+
+Performans ve eşzamanlılık testleriyle diğer test tekniklerinde gözlemlenmeyen veri bütünlüğü problemi ortaya çıkarılmıştır.
+
+### 10.4 Genel Sonuç
+
+Hata etiketli testler hariç tutularak gerçekleştirilen nihai yerel regresyon çalıştırmasında 152 testin tamamı başarılı olmuştur.
+
+Checkstyle denetiminde herhangi bir kural ihlali bulunmamış ve servis katmanında hedeflenen %80 dal kapsamı aşılmıştır.
+
+Ödevin amacı doğrultusunda uygulamada tespit edilen mevcut hatalar düzeltilmemiş, ilgili gereksinimler ve test kanıtlarıyla raporlanmıştır. Üretim kodunda TDD kapsamında gerçekleştirilen yeni özellik dışında kasıtlı hataları gidermeye yönelik değişiklik yapılmamıştır.
+
+Proje sonucunda farklı test tekniklerinin birbirini tamamladığı ve yüksek kod kapsamının tek başına yazılımın hatasız olduğunu garanti etmediği görülmüştür.
+
 
 ---
 
+
 ## KISIM 2 — Selenium + Cucumber (Web Otomasyonu)
 
-### K2.1 Seçilen Uygulama
+### 2.1 Seçilen Uygulama
 
-- **Site / uygulama:**
-- **Neden seçildi:**
-- **Test edilen akışlar (en az 2):**
+Test edilen uygulama, web otomasyonu çalışmalarına yönelik olarak geliştirilmiş The Internet isimli demo web uygulamasıdır.
 
-### K2.2 Senaryo Tablosu
+- Site adresi: https://the-internet.herokuapp.com/
+- Selenium GitHub reposu: https://github.com/Tugbademirci/bil002-selenium-25010903020
 
-| Feature Dosyası | Senaryo Sayısı | Pozitif/Negatif | Scenario Outline? | Kısa Açıklama |
-|---|---|---|---|---|
-| | | | | |
+Uygulamanın seçilme nedeni; kullanıcı giriş ve çıkış işlemleri, geçersiz kullanıcı bilgileri, dinamik web elemanları ve asenkron arayüz değişiklikleri gibi farklı davranışların test edilmesine olanak sağlamasıdır.
 
-### K2.3 Page Object Model Yapısı
+Testlerde yalnızca uygulamanın sağladığı demo kullanıcı bilgileri kullanılmıştır.
 
-| Page Sınıfı | Sorumluluğu (hangi sayfa/eleman) |
+### 2.2 Test Ortamı ve Kullanılan Araçlar
+
+| Araç | Sürüm / Açıklama |
 |---|---|
-| | |
+| Java | OpenJDK 17 |
+| Selenium WebDriver | 4.27.0 |
+| Cucumber JVM | 7.20.1 |
+| Test altyapısı | JUnit 5 |
+| Proje yönetimi | Apache Maven |
+| Tarayıcı | Google Chrome |
+| Yerel işletim sistemi | Windows 11 |
+| CI ortamı | GitHub Actions / Linux |
+| Tasarım deseni | Page Object Model |
+| Senaryo dili | Gherkin |
+| Raporlama | Cucumber HTML ve JSON |
 
-### K2.4 Bekleme (Wait) Stratejisi
+### 2.3 Test Edilen Akışlar
 
-(Nerede WebDriverWait / ExpectedConditions kullanıldı?)
+| Akış | Sayfa | Test edilen davranış |
+|---|---|---|
+| Kullanıcı girişi | /login | Geçerli bilgilerle giriş |
+| Geçersiz giriş | /login | Hatalı ve eksik bilgilerin reddedilmesi |
+| Kullanıcı çıkışı | /secure | Oturumun sonlandırılması |
+| Dinamik onay kutusu | /dynamic_controls | Elemanın kaldırılması ve yeniden eklenmesi |
+| Dinamik metin alanı | /dynamic_controls | Etkinleştirme, veri girişi ve devre dışı bırakma |
 
-### K2.5 Karşılaşılan Sorunlar ve Çözümler
+### 2.4 Feature Dosyaları ve Senaryo Tablosu
 
-(Kırılgan locator, dinamik içerik, zamanlama vb.)
+| Feature dosyası | Senaryo tanımı | Çalıştırılan vaka | Pozitif | Negatif | Scenario Outline | Kısa açıklama |
+|---|---:|---:|---:|---:|---|---|
+| giris.feature | 3 | 5 | 2 | 3 | Evet | Giriş, geçersiz giriş ve çıkış |
+| dinamik_kontroller.feature | 4 | 4 | 4 | 0 | Hayır | Dinamik onay kutusu ve metin alanı |
+| Toplam | 7 | 9 | 6 | 3 | - | - |
 
-### K2.6 Çalıştırma Sonucu
+| Test No | Senaryo | Tür | Yerel sonuç |
+|---|---|---|---|
+| WEB-01 | Geçerli bilgilerle giriş | Pozitif | PASS |
+| WEB-02 | Geçersiz kullanıcı adı ile giriş | Negatif | PASS |
+| WEB-03 | Geçersiz parola ile giriş | Negatif | PASS |
+| WEB-04 | Boş kullanıcı adı ile giriş | Negatif | PASS |
+| WEB-05 | Başarılı giriş sonrası çıkış | Pozitif | PASS |
+| WEB-06 | Onay kutusunun kaldırılması | Pozitif | PASS |
+| WEB-07 | Kaldırılan onay kutusunun yeniden eklenmesi | Pozitif | PASS |
+| WEB-08 | Metin alanının etkinleştirilmesi ve veri girişi | Pozitif | PASS |
+| WEB-09 | Metin alanının devre dışı bırakılması | Pozitif | PASS |
 
-(mvn test çıktısı veya Cucumber HTML raporu ekran görüntüsü)
+### 2.5 Scenario Outline ve Veri Güdümlü Test
+
+Geçersiz kullanıcı girişlerinin test edilmesi için Scenario Outline ve Examples yapıları kullanılmıştır.
+
+Aynı senaryo üzerinden geçersiz kullanıcı adı, geçersiz parola ve boş kullanıcı adı olmak üzere üç farklı test vakası çalıştırılmıştır.
+
+Her veri kümesi için giriş işleminin reddedilmesi ve ilgili hata mesajının görüntülenmesi doğrulanmıştır. Böylece aynı test adımlarının tekrar yazılması önlenmiştir.
+
+Toplam 7 senaryo tanımı, Scenario Outline örnekleriyle birlikte 9 çalıştırılabilir test vakası oluşturmuştur.
+
+### 2.6 Page Object Model Yapısı
+
+Web sayfalarına ait eleman seçicileri ve tarayıcı işlemleri Page Object Model tasarım desenine uygun olarak ilgili sayfa sınıflarında tanımlanmıştır.
+
+| Sınıf | Sorumluluk |
+|---|---|
+| LoginPage.java | Giriş sayfasının açılması, kullanıcı bilgilerinin girilmesi, giriş işlemi ve mesaj kontrolleri |
+| SecurePage.java | Güvenli alan kontrolleri ve kullanıcı çıkış işlemi |
+| DynamicControlsPage.java | Dinamik onay kutusu ve metin alanı işlemleri |
+| DriverManager.java | WebDriver yaşam döngüsünün yönetilmesi |
+| TestHooks.java | Senaryo öncesi ve sonrası işlemler, hata ekran görüntüsü |
+| GirisAdimlari.java | Giriş ve çıkış senaryolarının adım tanımları |
+| DinamikKontrolAdimlari.java | Dinamik web kontrollerinin adım tanımları |
+| CucumberRunnerTest.java | Cucumber senaryolarının JUnit üzerinden çalıştırılması |
+
+Bu yapı sayesinde test senaryoları ile tarayıcı işlemleri birbirinden ayrılmış, kodun okunabilirliği ve sürdürülebilirliği artırılmıştır.
+
+### 2.7 Bekleme Stratejisi
+
+Dinamik web elemanlarının ve sayfa geçişlerinin doğrulanmasında WebDriverWait ve ExpectedConditions kullanılmıştır.
+
+Bekleme süresi 15 saniye olarak belirlenmiştir.
+
+| Bekleme koşulu | Kullanım amacı |
+|---|---|
+| visibilityOfElementLocated | Elemanın görünür olmasını bekleme |
+| elementToBeClickable | Butonun etkileşime hazır olmasını bekleme |
+| invisibilityOfElementLocated | Dinamik elemanın kaldırılmasını bekleme |
+| urlContains | Sayfa geçişinin gerçekleşmesini bekleme |
+| textToBePresentInElementLocated | Buton metninin güncellenmesini bekleme |
+| isEnabled | Metin alanının etkin veya devre dışı durumunu kontrol etme |
+
+Sabit süreli Thread.sleep kullanımı yerine koşula bağlı açık bekleme yaklaşımı uygulanmıştır.
+
+### 2.8 Yerel Test Sonuçları
+
+13 Aralık 2026 tarihinde gerçekleştirilen yerel test çalıştırmasında toplam 9 test vakasının tamamı başarıyla sonuçlanmıştır.
+
+| Metrik | Sonuç |
+|---|---:|
+| Toplam test vakası | 9 |
+| Başarılı | 9 |
+| Başarısız | 0 |
+| Hata | 0 |
+| Başarı oranı | %100 |
+
+![Selenium Cucumber yerel test sonuçları](img/Selenium-Cucumber-Test-Sonuclari.png)
+
+HTML ve JSON test raporları Selenium reposunun docs/sonuclar/ dizininde saklanmıştır.
+
+### 2.9 GitHub Actions ve CI/CD
+
+Selenium testlerinin GitHub ortamında otomatik çalıştırılması için selenium-tests.yml iş akışı oluşturulmuştur.
+
+Testler Linux ortamında, headless Chrome tarayıcısı kullanılarak çalıştırılmıştır.
+
+| Çalıştırma | Commit | Sonuç | Süre |
+|---|---|---|---|
+| İlk CI çalıştırması | eb2774c | Başarısız | 1 dk 29 sn |
+| İkinci CI çalıştırması | eb2774c | Başarılı | 1 dk 6 sn |
+| Son commit CI çalıştırması | 79f14d3 | Başarılı | 1 dk 7 sn |
+
+İlk çalıştırmada 9 testten 8'i başarılı olmuş, bir test çalışma zamanı hatası vermiştir. Aynı commit üzerinde gerçekleştirilen ikinci çalıştırma başarılı olmuştur.
+
+![Başarılı Selenium GitHub Actions sonucu](img/Selenium-CI-Basarili.png)
+
+Test kanıtlarının ve başarılı yeniden çalıştırma sonuçlarının GitHub reposuna eklenmesinin ardından Selenium Cucumber Tests #2 iş akışı çalıştırılmıştır.
+
+| Kontrol | Sonuç |
+|---|---|
+| Commit | 79f14d3 |
+| Dal | main |
+| Pipeline durumu | Success |
+| Toplam çalışma süresi | 1 dakika 7 saniye |
+| Artifact sayısı | 1 |
+| Uyarı sayısı | 2 |
+
+![Selenium son commit GitHub Actions sonucu](img/Selenium-CI-Son-Commit.png)
+
+İlk CI çalıştırmasında gözlemlenen TimeoutException hatası, sonraki iki başarılı çalıştırmada tekrarlanmamıştır. Bununla birlikte hatanın kesin kök nedeni belirlenemediğinden kalıcı olarak giderildiği sonucuna varılmamıştır.
+
+GitHub Actions tarafından bildirilen sürüm kullanım ömrü uyarıları iş akışının başarıyla tamamlanmasını engellememiştir.
+
+Son commit üzerinde de başarılı CI/CD sonucu elde edilmiştir.
+
+### 2.10 Karşılaşılan Sorunlar ve Değerlendirme
+
+İlk GitHub Actions çalıştırmasında WEB-05 numaralı başarılı giriş sonrası çıkış senaryosunda TimeoutException meydana gelmiştir.
+
+| Alan | Açıklama |
+|---|---|
+| Senaryo | Başarılı giriş sonrası çıkış |
+| Beklenen davranış | Kullanıcının /login sayfasına dönmesi |
+| Gerçekleşen davranış | Tarayıcının /secure sayfasında kalması |
+| Bekleme süresi | 15 saniye |
+| İlgili metot | LoginPage.girisSayfasindaMi() |
+| Hata türü | TimeoutException |
+
+Otomatik alınan ekran görüntüsünde kullanıcının güvenli alan sayfasında kaldığı görülmüştür.
+
+![Başarısız senaryoda otomatik alınan ekran görüntüsü](img/Selenium-CI-Basarisiz-Test.png)
+
+Aynı commit üzerinde kod değişikliği yapılmadan GitHub Actions iş akışı yeniden çalıştırılmış ve başarılı sonuç elde edilmiştir.
+
+Hatanın ikinci çalıştırmada tekrarlanmaması, geçici veya kararsız test davranışı olabileceğini göstermektedir. Ancak kesin kök neden belirlenemediğinden sorunun kalıcı olarak giderildiği sonucuna varılmamıştır.
+
+İlk başarısız çalıştırma gizlenmemiş, test sürecinin kanıtı olarak saklanmıştır.
+
+### 2.11 Başarısız Testlerde Otomatik Ekran Görüntüsü
+
+TestHooks sınıfında başarısız senaryolar için otomatik ekran görüntüsü alma mekanizması uygulanmıştır.
+
+İlk GitHub Actions çalıştırmasında oluşan TimeoutException sonrasında ekran görüntüsünün otomatik olarak üretildiği ve Cucumber raporuna eklendiği doğrulanmıştır.
+
+GitHub Actions tarafından oluşturulan artifact içerisinde ekran görüntüsü, Cucumber HTML ve JSON raporları ile Surefire sonuçları elde edilmiştir.
+
+![CI test kanıt dosyaları](img/Selenium-CI-Kanit-Dosyalari.png)
+
+### 2.12 Sonuç ve Genel Değerlendirme
+
+Selenium ve Cucumber kullanılarak gerçek bir web uygulaması üzerinde uçtan uca test otomasyonu gerçekleştirilmiştir.
+
+İki feature dosyasında toplam 7 senaryo tanımı hazırlanmış ve veri güdümlü test örnekleriyle birlikte 9 test vakası çalıştırılmıştır. Yerel ortamda tüm testler başarıyla tamamlanmıştır.
+
+Page Object Model, Scenario Outline, WebDriverWait, headless tarayıcı çalıştırma, otomatik hata ekran görüntüsü ve GitHub Actions entegrasyonu uygulanmıştır.
+
+İlk CI çalıştırmasında karşılaşılan zaman aşımı hatası raporlanmış ve aynı kodun yeniden çalıştırılmasında başarılı sonuç elde edilmiştir.
+
+Bu çalışma ile web arayüzlerinin fonksiyonel davranışlarının otomatik olarak doğrulanması, dinamik elemanların yönetilmesi ve test sonuçlarının sürekli entegrasyon ortamında izlenmesi sağlanmıştır.
 
