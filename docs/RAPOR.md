@@ -1475,11 +1475,360 @@ edilmemiştir.
 ---
 
 ## 6. Entegrasyon ve API Testleri
-(Postman koleksiyonu özeti)
+
+### 6.1 Testlerin Amacı ve Yöntemi
+
+Entegrasyon testleri kapsamında uygulamanın HTTP,
+controller, servis ve veritabanı katmanları arasındaki
+etkileşimler incelenmiştir.
+
+Testler AccountControllerIntegrationTest.java sınıfında
+JUnit 5, Spring Boot ve MockMvc kullanılarak
+gerçekleştirilmiştir.
+
+Test senaryoları Gereksinimler ve API Referansı
+belgeleri esas alınarak hazırlanmıştır.
+
+Test edilen işlevler:
+
+- Hesap oluşturma, listeleme ve sorgulama
+- Para yatırma ve para çekme
+- Hesap dondurma
+- Dondurmayı kaldırma
+- Hesap kapatma
+- Hesaplar arası transfer
+- Faiz hesaplama
+- İşlem geçmişi sorgulama
+- TDD kapsamında geliştirilen hesap özeti
+
+HTTP durum kodlarının yanı sıra JSON yanıtları,
+hesap bakiyeleri, hesap durumları ve işlem geçmişi
+kayıtları incelenmiştir.
+
+Gereksinim ihlallerini ortaya çıkaran Java testleri
+`@Tag("hata")` ile işaretlenmiştir.
+
+### 6.2 Java Entegrasyon Testi Sonuçları
+
+| Test grubu | Toplam | Başarılı | Başarısız |
+|---|---:|---:|---:|
+| İlk hesap ve para yatırma testleri | 10 | 8 | 2 |
+| Para çekme | 9 | 5 | 4 |
+| Durum geçişleri | 14 | 11 | 3 |
+| Faiz hesaplama | 8 | 5 | 3 |
+| Transfer | 14 | 11 | 3 |
+| İşlem geçmişi ve hesap özeti | 11 | 9 | 2 |
+| Toplam | 66 | 49 | 17 |
+
+Bu tablo, geliştirme sürecinde test gruplarının
+ayrı ayrı gerçekleştirilen çalıştırmalarına aittir.
+Nihai test sınıfının tek seferlik çalışma sonucu
+olarak değerlendirilmemelidir.
+
+Başarısız testler uygulamadaki gereksinim
+ihlallerinin API katmanındaki etkilerini
+ortaya çıkarmıştır.
+
+#### Entegrasyon Testi Kanıtları
+
+- [İlk entegrasyon testleri](img/IT-Ilk-Test-Sonuclari.png)
+- [İlk başarılı entegrasyon testleri](img/IT-Ilk-Basarili-Test-Sonuclari.png)
+- [Para çekme testleri](img/IT-Para-Cekme-Test-Sonuclari.png)
+- [Başarılı para çekme testleri](img/IT-Para-Cekme-Basarili-Test-Sonuclari.png)
+- [Durum geçişi testleri](img/IT-Durum-Gecisi-Test-Sonuclari.png)
+- [Başarılı durum geçişi testleri](img/IT-Durum-Gecisi-Basarili-Test-Sonuclari.png)
+- [Faiz hesaplama testleri](img/IT-Faiz-Hesaplama-Test-Sonuclari.png)
+- [Başarılı faiz hesaplama testleri](img/IT-Faiz-Hesaplama-Basarili-Test-Sonuclari.png)
+- [Transfer testleri](img/IT-Transfer-Basarili-Test-Sonuclari.png)
+- [İşlem geçmişi ve hesap özeti testleri](img/IT-Islem-Gecmisi-Hesap-Ozeti-Test-Sonuclari.png)
+
+### 6.3 Genel Regresyon ve Checkstyle Sonuçları
+
+Hata etiketli testler hariç tutularak genel
+regresyon testi gerçekleştirilmiştir.
+
+`mvn test -DexcludedGroups=hata`
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çalıştırılan test | 152 |
+| Başarılı test | 152 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Başarı oranı | %100 |
+| Maven sonucu | BUILD SUCCESS |
+| Checkstyle ihlal sayısı | 0 |
+
+152 testlik sonuç yalnızca entegrasyon testlerini
+değil, projenin hata etiketli testler hariç genel
+test çalıştırmasını ifade etmektedir.
+
+<p align="center">
+  <img src="img/IT-Nihai-Regresyon-Checkstyle-Sonuclari.png" alt="Genel regresyon ve Checkstyle sonuçları" width="850">
+</p>
+
+### 6.4 Postman Koleksiyonu
+
+API kabul testleri için BIL002 - BankAccount API
+Testleri isimli Postman koleksiyonu hazırlanmıştır.
+
+Koleksiyon 16 klasör ve toplam 66 HTTP isteğinden
+oluşmaktadır.
+
+İsteklerde pm.test() kullanılarak HTTP durum kodu,
+JSON yanıtı, bakiye, hesap durumu ve işlem geçmişi
+doğrulamaları gerçekleştirilmiştir.
+
+Hesap numaralarının istekler arasında taşınması
+için ortam değişkenleri kullanılmıştır.
+
+| Ortam değişkeni | Açıklama |
+|---|---|
+| baseUrl | API temel adresi |
+| hesapNo | Oluşturulan kaynak veya test hesabı |
+| hedefNo | Transfer işlemindeki hedef hesap |
+
+İki farklı test ortamı oluşturulmuştur:
+
+- BIL002-Yerel: http://localhost:8080
+- BIL002-Canli: Sunucudaki kişisel test örneği
+
+Canlı servisin erişim tokenı gizlilik gereksinimi
+nedeniyle rapora ve GitHub deposuna eklenmemiştir.
+
+Postman koleksiyonu:
+
+[BankAccount Postman Collection](postman/bankaccount.postman_collection.json)
+
+### 6.5 API Test Vakaları
+
+Aşağıdaki tabloda Postman ve manuel keşif
+çalıştırmalarında doğrulanan örnek API test
+vakaları gösterilmiştir.
+
+Endpointlerde {hesapNo} ilgili senaryoda oluşturulan
+test hesabının numarasını ifade etmektedir.
 
 | Test ID | Metot | Endpoint | Beklenen Kod | Gerçekleşen Kod | Sonuç |
-|---------|-------|----------|--------------|-----------------|-------|
-| API-01 | | | | | ✔ / ✘ |
+|---|---|---|---:|---:|---|
+| API-01 | POST | /api/accounts | 201 | 201 | ✔ |
+| API-02 | GET | /api/accounts | 200 | 200 | ✔ |
+| API-03 | GET | /api/accounts/{hesapNo} | 200 | 200 | ✔ |
+| API-04 | GET | /api/accounts/{hesapNo}/transactions | 200 | 200 | ✔ |
+| API-05 | POST | /api/accounts/{hesapNo}/deposit | 200 | 200 | ✔ |
+| API-06 | POST | /api/accounts/{hesapNo}/withdraw | 200 | 200 | ✔ |
+| API-07 | POST | /api/accounts/{hesapNo}/freeze | 200 | 200 | ✔ |
+| API-08 | POST | /api/accounts/{hesapNo}/unfreeze | 200 | 200 | ✔ |
+| API-09 | POST | /api/accounts/{hesapNo}/close | 200 | 200 | ✔ |
+| API-10 | POST | /api/transactions/transfer | 200 | 200 | ✔ |
+| API-11 | POST | /api/accounts (negatif bakiye) | 400 | 201 | ✘ H-02 |
+| API-12 | GET | /api/accounts/{olmayanHesap} | 404 | 200 | ✘ H-13 |
+| API-13 | POST | /api/accounts/{hesapNo}/withdraw (tam bakiye) | 200 | 422 | ✘ H-03 |
+| API-14 | POST | /api/accounts/{hesapNo}/withdraw (FROZEN) | 409 | 200 | ✘ H-11 |
+| API-15 | POST | /api/accounts/{hesapNo}/close (bakiyeli) | 409 | 200 | ✘ H-07 |
+| API-16 | POST | /api/accounts/{hesapNo}/freeze (tekrar) | 409 | 200 | ✘ H-08 |
+| API-17 | POST | /api/transactions/transfer (aktif olmayan hedef) | 409 | 200 | ✘ H-05 |
+| API-18 | POST | /api/transactions/transfer (aynı hesap) | 400 | 200 | ✘ H-06 |
+| API-19 | POST | /api/accounts/{hesapNo}/interest | 200 | 200 | ✘ H-09: yanlış bakiye |
+| API-20 | GET | /api/accounts/{hesapNo}/transactions | 200 | 200 | ✘ H-12: eksik kayıt |
+| API-21 | POST | /api/accounts/{hesapNo}/withdraw (PREMIUM tam limit) | 200 | 422 | ✘ H-04 |
+| API-22 | POST | /api/accounts/{hesapNo}/deposit (0 TL) | 400 | 200 | ✘ H-01 |
+| API-23 | POST | /api/accounts/{hesapNo}/withdraw (CLOSED) | 409 | 422 | ✘ H-11 |
+
+HTTP durum kodunun doğru olması tek başına
+testin başarılı olduğu anlamına gelmemektedir.
+
+API-19 ve API-20 testlerinde HTTP 200 dönmesine
+rağmen iş kurallarına aykırı sonuçlar elde edilmiştir.
+
+API-22 ve API-23 manuel keşif testleridir ve
+Postman toplu çalıştırmasındaki 197 doğrulamaya
+dahil değildir.
+
+### 6.6 Yerel Servis Postman Test Sonuçları
+
+| Ölçüt | Sonuç |
+|---|---:|
+| HTTP isteği | 66 |
+| Iterasyon | 1 |
+| Toplam doğrulama | 197 |
+| Başarılı doğrulama | 173 |
+| Başarısız doğrulama | 24 |
+| Atlanan | 0 |
+| Çalıştırma hatası | 0 |
+| Başarı oranı | %87,82 |
+| Ortalama yanıt süresi | 23 ms |
+| Toplam çalışma süresi | 6,771 saniye |
+
+<p align="center">
+  <img src="img/Postman-Yerel-Test-Sonuclari.png" alt="Yerel Postman test sonuçları" width="850">
+</p>
+
+Başarısız doğrulama kanıtları:
+
+- [Yerel hata sonuçları 1](img/Postman-Yerel-Hata-Sonuclari-01.png)
+- [Yerel hata sonuçları 2](img/Postman-Yerel-Hata-Sonuclari-02.png)
+- [Yerel hata sonuçları 3](img/Postman-Yerel-Hata-Sonuclari-03.png)
+- [Yerel hata sonuçları 4](img/Postman-Yerel-Hata-Sonuclari-04.png)
+
+### 6.7 Canlı Servis Postman Test Sonuçları
+
+Aynı Postman koleksiyonu BIL002-Canli ortamı
+seçilerek sunucudaki test örneğine uygulanmıştır.
+
+Test tarihi: 13.12.2026.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| HTTP isteği | 66 |
+| Iterasyon | 1 |
+| Toplam doğrulama | 197 |
+| Başarılı doğrulama | 173 |
+| Başarısız doğrulama | 24 |
+| Atlanan | 0 |
+| Çalıştırma hatası | 0 |
+| Başarı oranı | %87,82 |
+| Ortalama yanıt süresi | 133 ms |
+| Toplam çalışma süresi | 14,958 saniye |
+
+<p align="center">
+  <img src="img/Postman-Canli-Test-Sonuclari.png" alt="Canlı Postman test sonuçları" width="850">
+</p>
+
+Başarısız doğrulama kanıtları:
+
+- [Canlı hata sonuçları 1](img/Postman-Canli-Hata-Sonuclari-01.png)
+- [Canlı hata sonuçları 2](img/Postman-Canli-Hata-Sonuclari-02.png)
+- [Canlı hata sonuçları 3](img/Postman-Canli-Hata-Sonuclari-03.png)
+- [Canlı hata sonuçları 4](img/Postman-Canli-Hata-Sonuclari-04.png)
+
+### 6.8 Yerel ve Canlı Servis Karşılaştırması
+
+| Ölçüt | Yerel | Canlı |
+|---|---:|---:|
+| Toplam doğrulama | 197 | 197 |
+| Başarılı doğrulama | 173 | 173 |
+| Başarısız doğrulama | 24 | 24 |
+| Başarı oranı | %87,82 | %87,82 |
+| Ortalama yanıt süresi | 23 ms | 133 ms |
+| Toplam süre | 6,771 sn | 14,958 sn |
+
+Her iki ortamda aynı sayıda ve aynı türde
+başarısız doğrulama elde edilmiştir.
+
+24 başarısız doğrulama 11 farklı uygulama
+hatasıyla ilişkilendirilmiştir. Bir uygulama
+hatası birden fazla doğrulamayı etkileyebildiğinden
+başarısız doğrulama sayısı ile farklı hata
+sayısı aynı değildir.
+
+Canlı serviste ortalama yanıt süresi yerel
+ortama göre yaklaşık 5,78 kat yüksektir.
+
+Ağ gecikmesi ve sunucu çalışma koşulları
+bu farkın olası nedenleridir. Ancak bu
+çalıştırma bir yük testi olmadığından
+performans darboğazı hakkında kesin
+bir sonuca varılmamıştır.
+
+### 6.9 Canlı Servis Keşif Testleri
+
+Toplu Postman çalıştırmasına ek olarak canlı
+servise manuel HTTP istekleri gönderilmiştir.
+
+Her bağımsız senaryo için yeni bir hesap
+oluşturulmuştur.
+
+#### 6.9.1 Sıfır TL Para Yatırma
+
+Başlangıç bakiyesi 1000 TL olan ACTIVE
+durumundaki STANDARD hesaba 0 TL yatırma
+isteği gönderilmiştir.
+
+R-2.2 gereksinimine göre isteğin HTTP 400
+ile reddedilmesi beklenmektedir.
+
+Gerçekte HTTP 200 dönmüş ve bakiye 1000 TL
+olarak kalmıştır.
+
+İşlem geçmişi sorgulandığında 0 TL tutarlı
+DEPOSIT işleminin SUCCESS durumunda
+kaydedildiği görülmüştür.
+
+Böylece H-01 hatası canlı API üzerinde de
+doğrulanmıştır.
+
+<p align="center">
+  <img src="img/Kesif-H01-Sifir-Tutar.png" alt="Sıfır TL yatırma keşif testi" width="750">
+</p>
+
+<p align="center">
+  <img src="img/Kesif-H01-Islem-Gecmisi.png" alt="Sıfır TL işlem kaydı" width="750">
+</p>
+
+#### 6.9.2 Kapalı Hesaptan Para Çekme
+
+Sıfır bakiyeli yeni bir STANDARD hesap
+oluşturulmuş ve CLOSED durumuna geçirilmiştir.
+
+Kapalı hesaptan 100 TL çekme isteği
+gönderilmiştir.
+
+| Kontrol | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|
+| Hesap oluşturma | HTTP 201 | HTTP 201 | ✔ |
+| Hesap kapatma | HTTP 200, CLOSED | HTTP 200, CLOSED | ✔ |
+| Para çekme | HTTP 409 | HTTP 422 | ✘ H-11 |
+| Son bakiye | 0 TL | 0 TL | ✔ |
+| Son durum | CLOSED | CLOSED | ✔ |
+| İşlem geçmişi | FAILED kaydı | Boş liste | ✘ H-12 |
+
+Para çekme isteği hesap durumu nedeniyle
+reddedilmesi gerekirken yetersiz bakiye
+nedeniyle reddedilmiştir.
+
+Hesabın bakiyesi ve durumu korunmuş,
+ancak beklenen hata kodu dönmemiştir.
+
+Reddedilen para çekme denemesine ait
+FAILED işlem kaydı da oluşturulmamıştır.
+
+Bu bulgular H-11 ve H-12 numaralı mevcut
+hataların ek kanıtlarıdır.
+
+- [Yeni hesap oluşturma](img/Kesif-H11-Hesap-Olusturma.png)
+- [Hesap kapatma](img/Kesif-H11-Hesap-Kapatma.png)
+- [Kapalı hesaptan para çekme](img/Kesif-H11-Kapali-Hesap-Cekim.png)
+- [Hesabın son durumu](img/Kesif-H11-Son-Durum.png)
+- [Başarısız işlemin geçmişi](img/Kesif-H12-Kapali-Hesap-Islem-Gecmisi.png)
+
+### 6.10 Genel Değerlendirme
+
+Entegrasyon ve Postman testleri sonucunda
+servis katmanında tespit edilen hataların
+API katmanındaki etkileri incelenmiştir.
+
+H-13 numaralı mevcut olmayan hesabın HTTP 404
+yerine HTTP 200 döndürmesi hatası API
+entegrasyon testlerinde tespit edilmiştir.
+
+Toplu Postman testleri ve manuel keşif
+testleri birlikte değerlendirildiğinde canlı
+serviste 12 farklı hata türü doğrulanmıştır.
+
+H-10 numaralı tarih kontrolü hatası beyaz
+kutu testlerinde tespit edilmiş olup canlı
+serviste ayrıca doğrulanmamıştır.
+
+Bu aşamaya kadar yalnızca canlı ortama
+özgü yeni bir hata tespit edilmemiştir.
+
+Eşzamanlılık altında oluşabilecek hatalar
+performans testlerinde ayrıca incelenecektir.
+
+Uygulamanın mevcut kasıtlı hatalarına
+müdahale edilmemiştir.
 
 ---
 
@@ -1592,7 +1941,7 @@ güncellenecektir.
 | H-10 | Önceki günlerin çekimlerinin günlük limite dahil edilmesi | Beyaz Kutu | Orta |
 | H-11 | Aktif olmayan hesaplardan para çekilebilmesi | Beyaz Kutu | Yüksek |
 | H-12 | Başarısız para yatırma ve çekme kayıtlarının oluşturulmaması | Beyaz Kutu | Yüksek |
-
+| H-13 | Mevcut olmayan hesabın HTTP 404 yerine HTTP 200 döndürmesi | API / Entegrasyon | Orta |
 
 ### 9.1 H-01 — Sıfır Tutar Kontrolü Hatası
 
@@ -2232,6 +2581,183 @@ olarak korunmuştur.
 İlgili BDD senaryoları `@hata` etiketi ile
 işaretlenmiş ve uygulamanın mevcut kasıtlı
 hatalarına müdahale edilmemiştir.
+
+
+### 9.14 H-13 — Mevcut Olmayan Hesabın Yanlış HTTP Kodu Döndürmesi
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-13 |
+| Açıklama | Mevcut olmayan bir hesap sorgulandığında HTTP 404 yerine HTTP 200 dönmektedir. |
+| İhlal edilen gereksinim | R-10.2, Gereksinimler Bölüm 7 |
+| Test tekniği | API, entegrasyon ve Postman |
+| Etki seviyesi | Orta |
+| Yakalayan test | AccountControllerIntegrationTest.getAccount_bulunamayan_404Donmeli |
+
+#### Yeniden Üretme Adımları
+
+1. Sistemde bulunmayan 0000000000 hesap numarasını belirle.
+2. GET /api/accounts/0000000000 isteğini gönder.
+3. HTTP durum kodunu ve yanıt gövdesini incele.
+
+#### Beklenen Sonuç
+
+HTTP 404 Not Found durum kodu ve hata
+bilgilerini içeren JSON yanıtı dönmelidir.
+
+#### Gerçekleşen Sonuç
+
+HTTP 200 OK durum kodu dönmüştür.
+Beklenen hata nesnesi elde edilmemiştir.
+
+Bu durum API tüketicisinin mevcut olmayan
+hesabı başarılı bir sorgu olarak
+değerlendirmesine neden olabilir.
+
+Hata hem yerel hem canlı servis üzerinde
+doğrulanmıştır.
+
+#### Test Kanıtları
+
+- [Java entegrasyon testi](img/IT-Ilk-Test-Sonuclari.png)
+- [Yerel Postman hata kanıtı](img/Postman-Yerel-Hata-Sonuclari-01.png)
+- [Canlı Postman hata kanıtı](img/Postman-Canli-Hata-Sonuclari-01.png)
+
+### 9.15 Mevcut Hataların Canlı API Üzerinde Doğrulanması
+
+Canlı servis üzerinde gerçekleştirilen toplu
+Postman çalıştırmasında 197 doğrulamadan 24'ü
+başarısız olmuştur.
+
+| Hata No | İhlal edilen gereksinim | Yeniden üretme işlemi | Beklenen | Gerçekleşen | Başarısız doğrulama |
+|---|---|---|---|---|---:|
+| H-02 | R-1.4 | Negatif başlangıç bakiyesiyle hesap aç | HTTP 400 | HTTP 201 | 2 |
+| H-13 | R-10.2 | Mevcut olmayan hesabı sorgula | HTTP 404 | HTTP 200 | 2 |
+| H-03 | R-3.4 | Hesabın tamamını çek | HTTP 200 | HTTP 422 | 2 |
+| H-11 | R-3.3, G-4 | 1000 TL bakiyeli hesabı dondur, 100 TL çek | HTTP 409, 1000 TL | HTTP 200, 900 TL | 3 |
+| H-07 | R-7.2, G-4 | Bakiyeli ACTIVE hesabı kapat | HTTP 409, ACTIVE | HTTP 200, CLOSED | 3 |
+| H-08 | R-5.1 | Dondurulmuş hesabı tekrar dondur | HTTP 409 | HTTP 200 | 2 |
+| H-05 | R-4.3, G-4 | Aktif olmayan hedef hesaba 250 TL transfer et | HTTP 409, bakiyeler değişmemeli | HTTP 200, kaynak 750 TL, hedef 750 TL | 4 |
+| H-06 | R-4.4 | Aynı hesaba transfer yap | HTTP 400 | HTTP 200 | 2 |
+| H-09 | R-8.3 | 1000 TL STANDARD hesaba faiz uygula | 1002,50 TL | 1002 TL | 1 |
+| H-12 | R-9.2 | Limit üstü yatırma denemesinden sonra geçmişi sorgula | FAILED kaydı | Boş liste | 1 |
+| H-04 | R-3.5 | PREMIUM hesapta günlük toplam 20000 TL çekime ulaş | HTTP 200 | HTTP 422 | 2 |
+| Toplam | | | | | 24 |
+
+Bu doğrulamalar 11 farklı uygulama hatasıyla
+ilişkilendirilmiştir.
+
+#### Canlı Servis Test Kanıtları
+
+- [Canlı hata kanıtları 1](img/Postman-Canli-Hata-Sonuclari-01.png)
+- [Canlı hata kanıtları 2](img/Postman-Canli-Hata-Sonuclari-02.png)
+- [Canlı hata kanıtları 3](img/Postman-Canli-Hata-Sonuclari-03.png)
+- [Canlı hata kanıtları 4](img/Postman-Canli-Hata-Sonuclari-04.png)
+
+### 9.16 Manuel Canlı Servis Keşif Bulguları
+
+#### H-01 Ek Kanıtı — Sıfır Tutarın Başarılı Kaydedilmesi
+
+İhlal edilen gereksinim: R-2.2.
+
+Yeniden üretme adımları:
+
+1. Başlangıç bakiyesi 1000 TL olan yeni bir STANDARD hesap oluştur.
+2. POST /api/accounts/{hesapNo}/deposit isteğini 0 TL tutarla gönder.
+3. HTTP durum kodunu kontrol et.
+4. GET /api/accounts/{hesapNo}/transactions isteğini gönder.
+5. İşlem kaydının tutarını ve durumunu incele.
+
+Beklenen sonuç: Sıfır TL yatırma isteği
+HTTP 400 ile reddedilmelidir.
+
+Gerçekleşen sonuç: HTTP 200 dönmüş ve
+0 TL tutarlı DEPOSIT işlemi SUCCESS
+durumuyla kaydedilmiştir.
+
+Bakiye 1000 TL olarak kalmıştır.
+
+Kanıtlar:
+
+- [Sıfır tutar isteği](img/Kesif-H01-Sifir-Tutar.png)
+- [Başarılı olarak kaydedilen sıfır tutarlı işlem](img/Kesif-H01-Islem-Gecmisi.png)
+
+#### H-11 Ek Kanıtı — Kapalı Hesapta Yanlış Hata Kodu
+
+İhlal edilen gereksinim: R-3.3 ve
+Gereksinimler Bölüm 7.
+
+Yeniden üretme adımları:
+
+1. Sıfır bakiyeli yeni bir STANDARD hesap oluştur.
+2. POST /api/accounts/{hesapNo}/close isteğiyle hesabı kapat.
+3. Hesabın CLOSED durumunda olduğunu doğrula.
+4. POST /api/accounts/{hesapNo}/withdraw isteğini 100 TL tutarla gönder.
+5. HTTP durum kodunu ve hata mesajını incele.
+6. Hesabın bakiye ve durumunu tekrar sorgula.
+
+Beklenen sonuç: HTTP 409 Conflict dönmelidir.
+
+Gerçekleşen sonuç: HTTP 422 Unprocessable
+Entity ve Yetersiz bakiye mesajı dönmüştür.
+
+Çekim işlemi gerçekleşmemiş, bakiye 0 TL
+ve hesap durumu CLOSED olarak korunmuştur.
+
+Kanıtlar:
+
+- [Hesap oluşturma](img/Kesif-H11-Hesap-Olusturma.png)
+- [Hesap kapatma](img/Kesif-H11-Hesap-Kapatma.png)
+- [Kapalı hesaptan çekim](img/Kesif-H11-Kapali-Hesap-Cekim.png)
+- [Son hesap durumu](img/Kesif-H11-Son-Durum.png)
+
+#### H-12 Ek Kanıtı — Başarısız Çekim Kaydının Eksikliği
+
+İhlal edilen gereksinimler: R-3.8, R-9.2.
+
+Yeniden üretme adımları:
+
+1. Sıfır bakiyeli kapalı hesap oluştur.
+2. Hesaptan 100 TL çekmeyi dene.
+3. İşlemin reddedildiğini doğrula.
+4. GET /api/accounts/{hesapNo}/transactions isteğini gönder.
+
+Beklenen sonuç: WITHDRAWAL tipinde,
+FAILED durumunda işlem kaydı bulunmalıdır.
+
+Gerçekleşen sonuç: HTTP 200 dönmüş,
+ancak işlem geçmişi boş liste olarak
+gelmiştir.
+
+Kanıt:
+
+- [Eksik başarısız işlem kaydı](img/Kesif-H12-Kapali-Hesap-Islem-Gecmisi.png)
+
+### 9.17 Güncel Hata Değerlendirmesi
+
+Kara kutu, beyaz kutu, BDD ve API
+entegrasyon testleri sonucunda toplam
+13 farklı uygulama hatası tespit edilmiştir.
+
+Canlı servis üzerinde 12 farklı hata türü
+doğrulanmıştır.
+
+H-10 tarih kontrolü hatası yalnızca yerel
+beyaz kutu testiyle doğrulanmıştır.
+
+Bu aşamaya kadar yalnızca canlı serviste
+ortaya çıkan bağımsız bir hata bulunmamıştır.
+
+H-13 hatası API katmanına özgü bir
+davranış olup hem yerel hem canlı
+serviste gözlemlenmiştir.
+
+Eşzamanlılık kaynaklı yeni bulgular,
+performans testleri tamamlandıktan
+sonra değerlendirilecektir.
+
+---
+
 
 ---
 
