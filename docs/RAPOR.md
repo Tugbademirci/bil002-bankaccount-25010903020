@@ -1833,11 +1833,310 @@ müdahale edilmemiştir.
 ---
 
 ## 7. Performans Testi Sonuçları
-(JMeter raporu özeti, grafik)
+
+### 7.1 Testin Amacı
+
+Performans testinin amacı, BankAccount API
+uygulamasının eşzamanlı kullanıcı yükü altındaki
+yanıt sürelerini, işlem kapasitesini, hata
+oranını ve veri tutarlılığını değerlendirmektir.
+
+Özellikle aynı banka hesabına birden fazla
+kullanıcının eşzamanlı para yatırması sonucunda
+hesap bakiyesinin doğru güncellenip
+güncellenmediği araştırılmıştır.
+
+Testler Canlı Servis Rehberi Bölüm 4 esas
+alınarak gerçekleştirilmiştir.
+
+### 7.2 Test Ortamı ve Kullanılan Araçlar
+
+| Özellik | Değer |
+|---|---|
+| Test aracı | Apache JMeter 5.6.3 |
+| Java sürümü | OpenJDK 17 |
+| İşletim sistemi | Windows |
+| Test ortamı | Canlı BankAccount API |
+| İletişim protokolü | HTTPS |
+| Çalıştırma yöntemi | Non-GUI |
+| Test tarihi | 13.12.2026 |
+
+Canlı servis erişim tokenı güvenlik nedeniyle
+test planına doğrudan yazılmamıştır.
+
+Token ve hesap numarası JMeter özellikleri
+üzerinden çalışma zamanında aktarılmıştır.
+
+Test planı:
+
+[bankaccount-yuk-testi.jmx](../performans/bankaccount-yuk-testi.jmx)
+
+### 7.3 Yük Testi Senaryosu
+
+Senaryo: Aynı hesaba eşzamanlı para yatırma.
+
+| Parametre | Değer |
+|---|---|
+| Kullanıcı sayısı | 50 |
+| Ramp-up süresi | 5 saniye |
+| Test süresi | 60 saniye |
+| Döngü sayısı | Infinite |
+| Hesap türü | STANDARD |
+| Başlangıç bakiyesi | 1000 TL |
+| Her işlemde yatırılan tutar | 10 TL |
+| İstekler arası bekleme | 1000 ms |
+| HTTP metodu | POST |
+| Endpoint | /api/accounts/{hesapNo}/deposit |
+| Beklenen HTTP durum kodu | 200 |
+
+Bütün sanal kullanıcılar aynı hesap üzerinde
+para yatırma işlemi gerçekleştirmiştir.
+
+Response Assertion bileşeni ile HTTP durum
+kodunun 200 olması doğrulanmıştır.
+
+### 7.4 Ön Deneme Testi
+
+Asıl yük testinden önce bir kullanıcıyla
+beş saniyelik bağlantı ve işlev kontrolü
+gerçekleştirilmiştir.
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Başarılı istek | 3 |
+| Başarısız istek | 0 |
+| Ortalama yanıt süresi | 399 ms |
+| Başlangıç bakiyesi | 1000 TL |
+| Beklenen son bakiye | 1030 TL |
+| Gerçekleşen son bakiye | 1030 TL |
+
+Tek kullanıcılı deneme testinde bakiye
+tutarlılığı sağlanmıştır.
+
+<p align="center">
+  <img src="../performans/sonuclar/JMeter-Deneme-Son-Bakiye.png" width="750" alt="Deneme testi son bakiyesi">
+</p>
+
+### 7.5 Asıl Yük Testi Sonuçları
+
+Asıl performans testi için deneme hesabından
+bağımsız yeni bir STANDARD hesap oluşturulmuştur.
+
+<p align="center">
+  <img src="../performans/sonuclar/JMeter-Yuk-Testi-Baslangic.png" width="750" alt="Yük testi başlangıç bakiyesi">
+</p>
+
+13.12.2026 tarihinde saat 10:22:15 ile
+10:23:15 arasında 50 sanal kullanıcıyla
+60 saniyelik yük testi gerçekleştirilmiştir.
 
 | Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
-|---------|------------------|------------------------|----------|-----------------------|--------|
-| | | | | | |
+|---|---:|---:|---:|---:|---:|
+| Eşzamanlı para yatırma | 50 | 63,95 | 82 | 45,45 | 0 |
+
+#### Ayrıntılı Performans Ölçümleri
+
+| Ölçüt | Sonuç |
+|---|---:|
+| Toplam istek | 2675 |
+| Başarılı istek | 2675 |
+| Başarısız istek | 0 |
+| HTTP başarı oranı | %100 |
+| HTTP hata oranı | %0 |
+| Ortalama yanıt süresi | 63,95 ms |
+| Minimum yanıt süresi | 38 ms |
+| Maksimum yanıt süresi | 1117 ms |
+| Medyan | 55 ms |
+| 90. persentil | 82 ms |
+| 95. persentil | 102,20 ms |
+| 99. persentil | 205,24 ms |
+| Throughput | 45,45 istek/sn |
+| APDEX | 0,999 |
+| Alınan veri | 40,48 KB/sn |
+| Gönderilen veri | 9,90 KB/sn |
+
+Ölçümler JMeter HTML raporundaki Statistics
+tablosundan alınmıştır.
+
+Terminal özetinde ortalama yanıt süresi
+63 ms ve throughput 44,5 istek/sn olarak
+görülmüştür.
+
+HTML raporundaki daha ayrıntılı değerler
+ana sonuç tablosunda esas alınmıştır.
+Throughput farkının ölçüm zaman aralıklarının
+hesaplanma biçiminden kaynaklanabileceği
+değerlendirilmiştir.
+
+Ham test sonuçları:
+
+[para-yatirma-50-kullanici.csv](../performans/sonuclar/para-yatirma-50-kullanici.csv)
+
+<p align="center">
+  <img src="../performans/sonuclar/JMeter-Statistics.png" width="950" alt="JMeter performans istatistikleri">
+</p>
+
+### 7.6 Performans Grafikleri
+
+#### 7.6.1 İstek Başarı Oranı ve APDEX
+
+<p align="center">
+  <img src="../performans/sonuclar/JMeter-APDEX-Requests-Summary.png" width="950" alt="APDEX ve istek başarı oranı">
+</p>
+
+JMeter HTTP doğrulamalarına göre isteklerin
+tamamı başarılı olmuştur.
+
+APDEX değeri 0,999 olarak ölçülmüştür.
+Bu değer, 500 ms tolerans ve 1500 ms
+memnuniyetsizlik eşikleri altında
+yanıt sürelerinin genel olarak düşük
+olduğunu göstermektedir.
+
+Ancak HTTP başarı oranı ve APDEX,
+iş kurallarının doğruluğunu tek başına
+garanti etmemektedir.
+
+#### 7.6.2 Zamana Göre Yanıt Süresi
+
+<p align="center">
+  <img src="../performans/sonuclar/JMeter-Response-Times-Over-Time.png" width="950" alt="Zamana göre ortalama yanıt süresi">
+</p>
+
+Terminalde elde edilen dönemsel ölçümler:
+
+| Zaman aralığı | İstek sayısı | Ort. yanıt süresi | Throughput |
+|---|---:|---:|---:|
+| İlk 15 saniye | 535 | 86 ms | 36,1 istek/sn |
+| Sonraki 30 saniye | 1410 | 58 ms | 46,7 istek/sn |
+| Son 15 saniye | 730 | 58 ms | 48,5 istek/sn |
+
+İlk yüklenme aşamasından sonra ortalama
+yanıt süresi düşmüştür.
+
+HTML grafiğinin zaman çözünürlüğü bir
+dakika olduğundan 60 saniyelik testin
+ayrıntılı anlık değişimlerini göstermesi
+sınırlıdır.
+
+90. persentilin 82 ms olması, isteklerin
+yaklaşık yüzde 90'ının 82 ms veya daha
+kısa sürede tamamlandığını göstermektedir.
+
+### 7.7 Eşzamanlılık ve Bakiye Tutarlılığı
+
+Yük testi tamamlandıktan sonra Postman
+üzerinden hesabın son bakiyesi sorgulanmıştır.
+
+R-2.5 gereksinimine göre başarılı para yatırma
+işleminde yeni bakiye, eski bakiye ile
+yatırılan tutarın toplamına eşit olmalıdır.
+
+Beklenen son bakiye:
+
+B_son = B_ilk + (N × T)
+
+B_son = 1000 + (2675 × 10)
+
+B_son = 27750 TL
+
+| Kontrol | Beklenen | Gerçekleşen |
+|---|---:|---:|
+| Başlangıç bakiyesi | 1000 TL | 1000 TL |
+| Başarılı yatırma sayısı | 2675 | 2675 |
+| Toplam yatırılan tutar | 26750 TL | 26750 TL |
+| Son hesap bakiyesi | 27750 TL | 16890 TL |
+| Bakiye farkı | 0 TL | 10860 TL |
+
+Gerçekleşen bakiye, beklenen son bakiyeden
+10860 TL daha düşüktür.
+
+Beklenen son bakiyeye göre tutarsızlık
+oranı yaklaşık yüzde 39,14'tür.
+
+Yatırılması gereken toplam tutara göre
+eksik bakiye artışı yaklaşık yüzde 40,60'tır.
+
+Bu nedenle bakiye tutarlılığı testi
+başarısız olmuştur.
+
+<p align="center">
+  <img src="../performans/sonuclar/JMeter-H14-Son-Bakiye.png" width="750" alt="Eşzamanlılık sonucunda yanlış hesap bakiyesi">
+</p>
+
+### 7.8 İşlem Geçmişinin Doğrulanması
+
+Bakiye tutarsızlığının işlem kaydı
+eksikliğinden kaynaklanıp kaynaklanmadığını
+incelemek için işlem geçmişi sorgulanmıştır.
+
+GET /api/accounts/{hesapNo}/transactions
+
+Postman After response alanında JavaScript
+kullanılarak işlem kayıtları doğrulanmıştır.
+
+| Doğrulama | Beklenen | Gerçekleşen | Sonuç |
+|---|---:|---:|---|
+| Toplam işlem kaydı | 2675 | 2675 | PASS |
+| SUCCESS durumundaki 10 TL DEPOSIT kaydı | 2675 | 2675 | PASS |
+| Toplam başarılı yatırma tutarı | 26750 TL | 26750 TL | PASS |
+
+<p align="center">
+  <img src="../performans/sonuclar/JMeter-H14-Islem-Dogrulama.png" width="950" alt="İşlem geçmişi doğrulama sonuçları">
+</p>
+
+Ek kanıtlar:
+
+- [İşlem geçmişi](../performans/sonuclar/JMeter-H14-Islem-Gecmisi.png)
+- [Doğrulama kodu 1](../performans/sonuclar/JMeter-H14-Islem-Dogrulama-Kodu-01.png)
+- [Doğrulama kodu 2](../performans/sonuclar/JMeter-H14-Islem-Dogrulama-Kodu-02.png)
+
+Bütün yatırma işlemlerinin SUCCESS olarak
+kaydedilmesine rağmen hesap bakiyesinin
+eksik arttığı tespit edilmiştir.
+
+Bu durum eşzamanlı bakiye güncellemelerinin
+kaybolması (lost update) olasılığıyla
+uyumludur.
+
+Kesin kaynak kod nedeni canlı API testiyle
+doğrulanmamıştır.
+
+### 7.9 Genel Performans Değerlendirmesi
+
+50 kullanıcılı yük altında 2675 HTTP isteği
+başarıyla tamamlanmıştır.
+
+Ortalama yanıt süresi 63,95 ms,
+90. persentil 82 ms ve işlem kapasitesi
+45,45 istek/sn olarak ölçülmüştür.
+
+Test edilen yük düzeyinde belirgin bir
+yanıt süresi darboğazı gözlemlenmemiştir.
+Ancak farklı yük seviyeleri ve sunucu kaynak
+ölçümleri incelenmediği için sistemin
+maksimum kapasitesi belirlenmemiştir.
+
+HTTP hata oranının yüzde sıfır olmasına
+rağmen hesap bakiyesinde 10860 TL tutarında
+tutarsızlık ortaya çıkmıştır.
+
+Tek kullanıcılı ön denemede gözlemlenmeyen
+bu hata, eşzamanlı yük testi sırasında
+tespit edilmiştir.
+
+Bulgu H-14 numarasıyla kritik seviyede
+raporlanmıştır.
+
+Uygulamanın yanıt süresi performansı ile
+iş kurallarına uygunluğu ayrı ayrı
+değerlendirilmelidir.
+
+Tespit edilen uygulama hatasına kaynak
+kod düzeyinde müdahale edilmemiştir.
+
+---
+
 
 ---
 
@@ -1942,6 +2241,7 @@ güncellenecektir.
 | H-11 | Aktif olmayan hesaplardan para çekilebilmesi | Beyaz Kutu | Yüksek |
 | H-12 | Başarısız para yatırma ve çekme kayıtlarının oluşturulmaması | Beyaz Kutu | Yüksek |
 | H-13 | Mevcut olmayan hesabın HTTP 404 yerine HTTP 200 döndürmesi | API / Entegrasyon | Orta |
+| H-14 | Eşzamanlı para yatırma işlemlerinde bakiye güncelleme kaybı | Performans ve eşzamanlılık testi | Kritik |
 
 ### 9.1 H-01 — Sıfır Tutar Kontrolü Hatası
 
@@ -2757,6 +3057,133 @@ performans testleri tamamlandıktan
 sonra değerlendirilecektir.
 
 ---
+
+### 9.18 H-14 — Eşzamanlı Para Yatırma İşlemlerinde Bakiye Kaybı
+
+| Alan | Açıklama |
+|---|---|
+| Hata No | H-14 |
+| Açıklama | Eşzamanlı başarılı para yatırma işlemleri sonrasında hesap bakiyesinin eksik güncellenmesi |
+| İhlal edilen gereksinim | R-2.5 |
+| Test tekniği | Performans ve eşzamanlılık testi |
+| Test ortamı | Canlı servis |
+| Etki seviyesi | Kritik |
+| Kullanılan araçlar | Apache JMeter ve Postman |
+| Test tarihi | 13.12.2026 |
+
+#### Yeniden Üretme Adımları
+
+1. Başlangıç bakiyesi 1000 TL olan yeni bir
+   STANDARD hesap oluştur.
+2. Hesabın ACTIVE durumunda olduğunu doğrula.
+3. JMeter üzerinde 50 eşzamanlı kullanıcı tanımla.
+4. Ramp-up süresini 5 saniye olarak ayarla.
+5. Test süresini 60 saniye olarak belirle.
+6. Kullanıcıların aynı hesaba 10 TL tutarında
+   para yatırmasını sağla.
+7. İstekler arasında 1000 ms bekleme uygula.
+8. HTTP 200 doğrulamasını etkinleştir.
+9. Yük testi tamamlandığında başarılı istek
+   sayısını belirle.
+10. GET /api/accounts/{hesapNo} isteğiyle
+    son hesap bakiyesini sorgula.
+11. İşlem geçmişini sorgulayarak başarılı
+    yatırma kayıtlarının sayısını doğrula.
+12. Beklenen ve gerçekleşen bakiyeyi karşılaştır.
+
+#### Beklenen Sonuç
+
+R-2.5 gereksinimine göre her başarılı
+yatırma işlemi hesap bakiyesini yatırılan
+tutar kadar artırmalıdır.
+
+2675 başarılı yatırma işlemi için:
+
+Beklenen bakiye = 1000 + (2675 × 10)
+
+Beklenen bakiye = 27750 TL
+
+#### Gerçekleşen Sonuç
+
+2675 HTTP isteğinin tamamı başarılı
+olmuştur.
+
+İşlem geçmişinde 2675 adet SUCCESS
+durumunda ve 10 TL tutarında DEPOSIT
+kaydı bulunmaktadır.
+
+Ancak hesap bakiyesi 16890 TL olarak
+sorgulanmıştır.
+
+Beklenen ve gerçekleşen bakiye arasındaki
+fark 10860 TL'dir.
+
+#### Hatanın Etkisi
+
+Uygulama yatırma işlemlerini başarılı
+olarak bildirmesine rağmen yatırılan
+tutarların tamamını hesap bakiyesine
+yansıtmamaktadır.
+
+Bu durum hesap bakiyesi ile işlem
+geçmişinin birbirinden farklı finansal
+sonuçlar göstermesine neden olmaktadır.
+
+Mali veri bütünlüğünün bozulması nedeniyle
+hatanın etki seviyesi Kritik olarak
+belirlenmiştir.
+
+#### Olası Teknik Neden
+
+Gözlemlenen davranış, eşzamanlı işlemlerin
+aynı bakiye değerini okuyarak birbirlerinin
+güncellemelerini geçersiz kılması
+(lost update) olasılığıyla uyumludur.
+
+Bu açıklama olası teknik nedendir;
+kaynak kod düzeyinde kesin olarak
+doğrulanmamıştır.
+
+#### Test Kanıtları
+
+- [JMeter test planı](../performans/bankaccount-yuk-testi.jmx)
+- [Ham CSV sonuçları](../performans/sonuclar/para-yatirma-50-kullanici.csv)
+- [Başlangıç bakiyesi](../performans/sonuclar/JMeter-Yuk-Testi-Baslangic.png)
+- [Performans istatistikleri](../performans/sonuclar/JMeter-Statistics.png)
+- [Gerçekleşen son bakiye](../performans/sonuclar/JMeter-H14-Son-Bakiye.png)
+- [İşlem geçmişi](../performans/sonuclar/JMeter-H14-Islem-Gecmisi.png)
+- [İşlem geçmişi doğrulamaları](../performans/sonuclar/JMeter-H14-Islem-Dogrulama.png)
+
+### 9.19 Eşzamanlılık Testi Sonrası Hata Değerlendirmesi
+
+Performans testi öncesinde 13 farklı
+uygulama hatası tespit edilmiştir.
+
+Canlı servis üzerinde gerçekleştirilen
+eşzamanlı yük testi sonucunda H-14
+numaralı yeni hata tespit edilmiş ve
+toplam farklı hata sayısı 14'e yükselmiştir.
+
+| Hata değerlendirmesi | Sayı |
+|---|---:|
+| Performans testi öncesinde bulunan hatalar | 13 |
+| Eşzamanlı yük altında bulunan yeni hata | 1 |
+| Toplam farklı hata | 14 |
+| Canlı serviste doğrulanan farklı hata | 13 |
+
+H-10 numaralı tarih kontrolü hatası
+yerel beyaz kutu testiyle doğrulanmıştır.
+
+H-14 numaralı bakiye tutarsızlığı hatası
+ise yalnızca eşzamanlı yük testi sırasında
+gözlemlenmiştir.
+
+Bu bulgu, HTTP durum kodu doğrulamalarının
+yanı sıra iş kuralları ve veri bütünlüğünün
+de test edilmesi gerektiğini göstermektedir.
+
+---
+
 
 
 ---
